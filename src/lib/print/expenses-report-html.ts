@@ -198,9 +198,9 @@ export function buildExpensesReportHtml(input: {
 
   <div class="summary">
     ${collectionsNetCents != null ? `<div class="tile"><div class="label">Collections (net)</div><div class="val">${escapeHtml(formatCents(collectionsNetCents))}</div></div>` : `<div class="tile"></div>`}
-    <div class="tile"><div class="label">Other income</div><div class="val">${otherIncome ? `${otherIncome.totals.count} · ${escapeHtml(formatCents(otherIncomeCents))}` : "-"}</div></div>
+    <div class="tile"><div class="label">Other income (+)</div><div class="val" style="color:#047857">${otherIncome ? `+${escapeHtml(formatCents(otherIncomeCents))} (${otherIncome.totals.count})` : "-"}</div></div>
     <div class="tile"><div class="label">Expenses recorded</div><div class="val">${report.totals.count}</div></div>
-    <div class="tile"><div class="label">Total spent</div><div class="val">${escapeHtml(formatCents(report.totals.amountCents))}</div></div>
+    <div class="tile"><div class="label">Total spent (−)</div><div class="val">−${escapeHtml(formatCents(report.totals.amountCents))}</div></div>
     <div class="tile"><div class="label">Voided expenses (excluded)</div><div class="val">${report.totals.voidedCount} · ${escapeHtml(formatCents(report.totals.voidedCents))}</div></div>
   </div>
   ${netTile ? `<div class="summary">${netTile}</div>` : ""}

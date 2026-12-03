@@ -1,5 +1,6 @@
 "use client";
 
+import { AdmitPatientCard } from "@/components/inpatient/admit-patient-card";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -867,6 +868,14 @@ export function DoctorConsultationWorkspace({
           ) : null}
 
           {workflowStep === "finish" ? (
+            <AdmitPatientCard
+              encounterId={encounterId}
+              patientId={patient.id}
+              encounterStatus={encounterStatus}
+              hasConsultation={Boolean(consultationId)}
+            />
+          ) : null}
+          {workflowStep === "finish" ? (
             <FinishNextSteps
               consultationId={consultationId}
               invoiceId={encounter.data.invoice?.id}
@@ -1099,6 +1108,9 @@ function FinishNextSteps({
   const lastCancel = latestCancel(inv);
   const busy = finalizePending || closePending || routePending;
   const atCashier = encounterStatus === "WAITING_PAYMENT";
+  // Admitted (or waiting for a bed): the ward owns the visit; bill settles at discharge.
+  const inpatient =
+    encounterStatus === "WAITING_ADMISSION" || encounterStatus === "ADMITTED";
   const needsCloseAfterReview =
     isFinalized && encounterStatus === "WAITING_REVIEW";
 
@@ -1116,6 +1128,7 @@ function FinishNextSteps({
       ) : null}
 
       <div className="grid gap-3 lg:grid-cols-2">
+        {inpatient ? null : (
         <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
           <h3 className="text-sm font-semibold text-foreground">Pharmacy</h3>
           <p className="mt-1 text-xs text-muted">
@@ -1135,13 +1148,16 @@ function FinishNextSteps({
             </Button>
           ) : null}
         </div>
+        )}
 
         <div className="rounded-lg border-2 border-emerald-500 bg-emerald-50 p-4 shadow-sm">
           <h3 className="text-base font-semibold text-emerald-950">
             Complete consultation
           </h3>
           <p className="mt-1 text-sm text-emerald-900">
-            {hasUnpaid
+            {inpatient
+              ? "Patient is admitted. Signing the admission note keeps them in the ward - the running bill is settled at discharge."
+              : hasUnpaid
               ? "Collect payment first. You cannot complete while payment is still due at the cashier."
               : payLaterCents > 0
                 ? "Cashier approved pay later. You can complete - the balance stays on the patient's account."
@@ -1174,7 +1190,7 @@ function FinishNextSteps({
               ) : null}
             </div>
           ) : null}
-          {hasUnpaid && !isFinalized ? (
+          {hasUnpaid && !isFinalized && !inpatient ? (
             <p className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
               Not paid - due {formatCents(unpaidCents)}. Use{" "}
               <strong>Send to cashier</strong> under Orders, then complete after
@@ -1186,10 +1202,14 @@ function FinishNextSteps({
               type="button"
               size="lg"
               className="mt-4 w-full bg-emerald-600 text-base font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-              disabled={busy || hasUnpaid}
+              disabled={busy || (hasUnpaid && !inpatient)}
               onClick={onComplete}
             >
-              {finalizePending ? "Completing…" : "Complete consultation"}
+              {finalizePending
+                ? "Completing…"
+                : inpatient
+                  ? "Sign admission note"
+                  : "Complete consultation"}
             </Button>
           ) : null}
           {needsCloseAfterReview ? (

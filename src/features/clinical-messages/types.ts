@@ -10,6 +10,7 @@ export type ClinicalMessageKind =
 export const ClinicalMessageAuthorSide = {
   DOCTOR: "DOCTOR",
   LAB: "LAB",
+  NURSE: "NURSE",
 } as const;
 
 export type ClinicalMessageAuthorSide =

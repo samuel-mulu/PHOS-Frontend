@@ -306,12 +306,13 @@ export function ExpensesReportPanel({
               }
             />
             <SummaryTile
-              label="Other income"
+              label="Other income (+)"
+              positive
               value={
                 otherIncomeQuery.isLoading
                   ? "…"
                   : otherIncomeQuery.data
-                    ? `${otherIncomeQuery.data.totals.count} · ${formatCents(otherIncomeQuery.data.totals.amountCents)}`
+                    ? `+${formatCents(otherIncomeQuery.data.totals.amountCents)} (${otherIncomeQuery.data.totals.count})`
                     : "-"
               }
             />
@@ -320,8 +321,8 @@ export function ExpensesReportPanel({
               value={String(query.data.totals.count)}
             />
             <SummaryTile
-              label="Total spent"
-              value={formatCents(query.data.totals.amountCents)}
+              label="Total spent (−)"
+              value={`−${formatCents(query.data.totals.amountCents)}`}
             />
             <SummaryTile
               label="Voided (expenses)"
@@ -472,8 +473,8 @@ export function ExpensesReportPanel({
                         <DataTableCell>
                           {paymentMethodLabel(row.method)}
                         </DataTableCell>
-                        <DataTableCell className="tabular-nums">
-                          {formatCents(row.amountCents)}
+                        <DataTableCell className="tabular-nums font-medium text-emerald-700">
+                          +{formatCents(row.amountCents)}
                         </DataTableCell>
                         <DataTableCell className="max-w-[240px] truncate text-muted">
                           {note || "-"}
@@ -501,10 +502,12 @@ function SummaryTile({
   label,
   value,
   emphasize,
+  positive,
 }: {
   label: string;
   value: string;
   emphasize?: boolean;
+  positive?: boolean;
 }) {
   return (
     <div
@@ -516,7 +519,12 @@ function SummaryTile({
       <div className="text-2xs font-medium uppercase tracking-wide text-muted">
         {label}
       </div>
-      <div className="mt-0.5 text-base font-semibold tabular-nums text-foreground">
+      <div
+        className={cn(
+          "mt-0.5 text-base font-semibold tabular-nums",
+          positive ? "text-emerald-700" : "text-foreground",
+        )}
+      >
         {value}
       </div>
     </div>

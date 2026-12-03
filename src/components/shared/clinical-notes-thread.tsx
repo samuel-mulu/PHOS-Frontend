@@ -24,13 +24,19 @@ function kindLabel(kind: string) {
 
 function sideLabel(message: ClinicalMessage) {
   if (message.authorSide === ClinicalMessageAuthorSide.LAB) return "Lab";
-  if (message.author.role === "NURSE") return "Nurse";
+  if (
+    message.authorSide === ClinicalMessageAuthorSide.NURSE ||
+    message.author.role === "NURSE"
+  )
+    return "Nurse";
   return "Doctor";
 }
 
 function MessageBubble({ message }: { message: ClinicalMessage }) {
   const fromLab = message.authorSide === ClinicalMessageAuthorSide.LAB;
-  const fromNurse = message.author.role === "NURSE";
+  const fromNurse =
+    message.authorSide === ClinicalMessageAuthorSide.NURSE ||
+    message.author.role === "NURSE";
   const name = [message.author.firstName, message.author.lastName]
     .filter(Boolean)
     .join(" ");

@@ -7,6 +7,7 @@ const CHART_PATHS: RegExp[] = [
   /^\/laboratory\/orders\/[^/]+$/,
   /^\/pharmacy\/prescriptions\/[^/]+$/,
   /^\/billing\/invoices\/[^/]+$/,
+  /^\/inpatient\/[^/]+$/,
   /^\/patients\/(?!new$)[^/]+$/,
 ];
 
@@ -41,6 +42,9 @@ export function chartWorkspaceReturn(
   }
   if (pathname.startsWith("/pharmacy/prescriptions/")) {
     return { href: "/pharmacy", label: "Pharmacy queue" };
+  }
+  if (pathname.startsWith("/inpatient/")) {
+    return { href: "/inpatient", label: "Bed board" };
   }
   if (pathname.startsWith("/billing/invoices/")) {
     return { href: "/billing", label: "Billing" };

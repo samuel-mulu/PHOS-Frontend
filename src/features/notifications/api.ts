@@ -8,7 +8,11 @@ export type NotificationType =
   | "EXPIRING_STOCK"
   | "PAYMENT_COMPLETED"
   | "REFUND_COMPLETED"
-  | "SYSTEM";
+  | "SYSTEM"
+  | "ADMISSION_ORDERED"
+  | "PATIENT_ADMITTED"
+  | "DISCHARGE_ORDERED"
+  | "PATIENT_DISCHARGED";
 
 export type AlertPriority = "CRITICAL" | "HIGH" | "NORMAL";
 

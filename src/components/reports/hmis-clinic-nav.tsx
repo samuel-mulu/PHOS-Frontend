@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/reports?view=payments", label: "Collections", view: "payments" },
   { href: "/reports?view=debts", label: "Unpaid & debts", view: "debts" },
   { href: "/reports?view=expenses", label: "Expenses & income", view: "expenses" },
+  { href: "/reports?view=inpatient", label: "Inpatient", view: "inpatient" },
   { href: "/doctor", label: "HIS", view: "his" },
   { href: "/reports?view=hfr", label: "HFR", view: "hfr" },
 ] as const;
@@ -36,6 +37,7 @@ export function HmisClinicNav() {
         else if (item.view === "payments") active = onReports && view === "payments";
         else if (item.view === "debts") active = onReports && view === "debts";
         else if (item.view === "expenses") active = onReports && view === "expenses";
+        else if (item.view === "inpatient") active = onReports && view === "inpatient";
         else if (item.view === "live") {
           active =
             onReports &&
@@ -43,7 +45,8 @@ export function HmisClinicNav() {
             view !== "hfr" &&
             view !== "payments" &&
             view !== "debts" &&
-            view !== "expenses";
+            view !== "expenses" &&
+            view !== "inpatient";
         }
         return (
           <Link

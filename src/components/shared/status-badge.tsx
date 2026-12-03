@@ -131,6 +131,10 @@ export function visitLocationLabel(
       if (paymentReturnStation === "TRIAGE") return "At cashier (triage)";
       if (paymentReturnStation === "PHARMACY") return "At cashier (pharmacy)";
       return "At cashier";
+    case "WAITING_ADMISSION":
+      return "Waiting for a bed";
+    case "ADMITTED":
+      return "Admitted (ward)";
     case "COMPLETED":
       return "Completed";
     case "CANCELLED":
@@ -153,7 +157,10 @@ export function encounterStatusBadge(status: string) {
       return <StatusBadge label={label} tone="red" />;
     case "IN_CONSULTATION":
     case "IN_TRIAGE":
+    case "ADMITTED":
       return <StatusBadge label={label} tone="blue" />;
+    case "WAITING_ADMISSION":
+      return <StatusBadge label="WAITING BED" tone="amber" />;
     case "WAITING_DOCTOR":
     case "WAITING_TRIAGE":
     case "WAITING_LAB":
@@ -162,6 +169,61 @@ export function encounterStatusBadge(status: string) {
     default:
       return <StatusBadge label={label} tone="slate" />;
   }
+}
+
+/** Ward bed state on the bed board. */
+export const BED_STATUS_LABEL: Record<string, string> = {
+  AVAILABLE: "Available",
+  OCCUPIED: "Occupied",
+  CLEANING: "Cleaning",
+  MAINTENANCE: "Out of service",
+};
+
+export function bedStatusTone(status: string): Tone {
+  switch (status) {
+    case "AVAILABLE":
+      return "green";
+    case "OCCUPIED":
+      return "blue";
+    case "CLEANING":
+      return "amber";
+    default:
+      return "slate";
+  }
+}
+
+export function bedStatusBadge(status: string) {
+  return (
+    <StatusBadge
+      label={BED_STATUS_LABEL[status] ?? status.replaceAll("_", " ")}
+      tone={bedStatusTone(status)}
+    />
+  );
+}
+
+export const ADMISSION_STATUS_LABEL: Record<string, string> = {
+  PENDING_BED: "Waiting for bed",
+  ADMITTED: "Admitted",
+  DISCHARGE_PENDING: "Discharge ordered",
+  DISCHARGED: "Discharged",
+  CANCELLED: "Cancelled",
+};
+
+export function admissionStatusBadge(status: string) {
+  const tone: Tone =
+    status === "ADMITTED"
+      ? "blue"
+      : status === "PENDING_BED" || status === "DISCHARGE_PENDING"
+        ? "amber"
+        : status === "DISCHARGED"
+          ? "green"
+          : "red";
+  return (
+    <StatusBadge
+      label={ADMISSION_STATUS_LABEL[status] ?? status.replaceAll("_", " ")}
+      tone={tone}
+    />
+  );
 }
 
 /** Shared doctor ↔ lab vocabulary for lab order lifecycle. */

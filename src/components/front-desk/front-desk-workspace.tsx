@@ -16,13 +16,20 @@ import { QueueStation } from "@/types/encounter";
 import { AppointmentStatus } from "@/types/appointment";
 import { cn } from "@/lib/utils";
 
-type Tab = "reception" | "appointments" | "payments" | "expenses" | "report";
+type Tab =
+  | "reception"
+  | "appointments"
+  | "payments"
+  | "expenses"
+  | "income"
+  | "report";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "reception", label: "Reception" },
   { id: "appointments", label: "Appointments" },
   { id: "payments", label: "Payments" },
-  { id: "expenses", label: "Expenses & income" },
+  { id: "expenses", label: "Expenses" },
+  { id: "income", label: "Other income" },
   { id: "report", label: "Report" },
 ];
 
@@ -33,6 +40,7 @@ function resolveTab(raw: string | null): Tab {
     raw === "appointments" ||
     raw === "payments" ||
     raw === "expenses" ||
+    raw === "income" ||
     raw === "report"
   ) {
     return raw;
@@ -135,12 +143,8 @@ export function FrontDeskWorkspace() {
           onInvoiceFullyPaid={() => onTab("payments")}
         />
       ) : null}
-      {tab === "expenses" ? (
-        <div className="space-y-8">
-          <ExpenseRecordPanel />
-          <OtherIncomeRecordPanel />
-        </div>
-      ) : null}
+      {tab === "expenses" ? <ExpenseRecordPanel /> : null}
+      {tab === "income" ? <OtherIncomeRecordPanel /> : null}
       {tab === "report" ? (
         <div className="space-y-6">
           <PaymentsReportPanel />

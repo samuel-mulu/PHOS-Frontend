@@ -90,6 +90,13 @@ export type LaborMonitoringEntry = {
   pulseRate?: number | null;
   urineOutputMl?: number | null;
   medicationNote?: string | null;
+  /** Labor follow-up chart columns. */
+  respiratoryRate?: number | null;
+  temperatureC?: number | string | null;
+  cervicalEffacementPct?: number | null;
+  station?: string | null;
+  remark?: string | null;
+  recordedBy?: { id: string; firstName: string; lastName: string } | null;
   createdAt?: string;
 };
 
@@ -110,6 +117,9 @@ export type LaborAdmission = {
   diastolic?: number | null;
   pulseRate?: number | null;
   temperatureC?: number | string | null;
+  /** Labor follow-up chart header. */
+  hemoglobinGdl?: number | string | null;
+  diagnosis?: string | null;
   monitoringEntries?: LaborMonitoringEntry[];
   createdAt?: string;
   updatedAt?: string;

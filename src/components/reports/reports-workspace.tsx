@@ -15,6 +15,7 @@ import { HmisClinicNav } from "@/components/reports/hmis-clinic-nav";
 import { PaymentsReportPanel } from "@/components/payments/payments-report-panel";
 import { ReceivablesReportPanel } from "@/components/payments/receivables-report-panel";
 import { ExpensesReportPanel } from "@/components/expenses/expenses-report-panel";
+import { InpatientReportPanel } from "@/components/inpatient/inpatient-report-panel";
 import { PrintFullLabActivity } from "@/components/print/print-full-lab-activity";
 import { PrintPatientLabReport } from "@/components/print/print-patient-lab-report";
 
@@ -81,6 +82,7 @@ export function ReportsWorkspace() {
   const isPayments = view === "payments";
   const isDebts = view === "debts";
   const isExpenses = view === "expenses";
+  const isInpatient = view === "inpatient";
   const query = useOperationalSnapshot(isHfr);
 
   return (
@@ -88,7 +90,9 @@ export function ReportsWorkspace() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
           <h1 className="text-lg font-semibold text-foreground">
-            {isPayments
+            {isInpatient
+              ? "Inpatient report"
+              : isPayments
               ? "Cashier & front desk report"
               : isDebts
                 ? "Unpaid & debts"
@@ -99,7 +103,9 @@ export function ReportsWorkspace() {
                 : "HMIS clinic report"}
           </h1>
           <p className="text-sm text-muted">
-            {isPayments
+            {isInpatient
+              ? "Admissions, discharges, bed occupancy, inpatient billing, collections and balances."
+              : isPayments
               ? "Collections by day, month, or custom range - print PDF for records."
               : isDebts
                 ? "Who still owes (pay later, part paid), aging, and pay later / waived totals."
@@ -112,7 +118,7 @@ export function ReportsWorkspace() {
           <HmisClinicNav />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {!isPayments && !isDebts && !isExpenses ? (
+          {!isPayments && !isDebts && !isExpenses && !isInpatient ? (
             <>
               <PrintPatientLabReport />
               <PrintFullLabActivity />
@@ -148,7 +154,8 @@ export function ReportsWorkspace() {
           className="rounded-lg border border-border bg-card p-4 shadow-sm"
         />
       ) : null}
-      {!isHfr && !isPayments && !isDebts && !isExpenses ? (
+      {isInpatient ? <InpatientReportPanel /> : null}
+      {!isHfr && !isPayments && !isDebts && !isExpenses && !isInpatient ? (
         <HmisReportPanel key={isFull ? "full" : "live"} full={isFull} />
       ) : null}
 

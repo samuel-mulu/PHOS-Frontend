@@ -1,5 +1,7 @@
 "use client";
 
+import { InpatientCashierList } from "@/components/inpatient/inpatient-cashier-list";
+import { useAdmissions } from "@/features/inpatient/hooks";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchInvoice, type Invoice } from "@/features/billing/api";
@@ -80,7 +82,13 @@ function returnStationLabel(
   return map[station] ?? station;
 }
 
-type CashierTab = "waiting" | "debts" | "expenses" | "report";
+type CashierTab =
+  | "waiting"
+  | "inpatients"
+  | "debts"
+  | "expenses"
+  | "income"
+  | "report";
 
 function whyPayLabel(returnStation: string | null | undefined): string {
   if (returnStation === "LAB") return "Lab";
@@ -151,8 +159,18 @@ export function CashierWorkspace({
   const encounterFromUrl = searchParams.get("encounterId") ?? "";
   const invoiceFromUrl = searchParams.get("invoiceId") ?? "";
   const [selectedEncounterId, setSelectedEncounterId] = useState(encounterFromUrl);
-  const [tab, setTab] = useState<CashierTab>("waiting");
+  const [tab, setTab] = useState<CashierTab>(
+    searchParams.get("tab") === "inpatients" ? "inpatients" : "waiting",
+  );
   const [result, setResult] = useState<CashierResult | null>(null);
+  // Admitted patients' running bills (deposits during the stay, settlement at discharge).
+  const inpatients = useAdmissions(
+    { status: "ADMITTED,DISCHARGE_PENDING" },
+    { poll: true, enabled: !embedded },
+  );
+  const admissionFromUrl = searchParams.get("admission") ?? "";
+  const selectedAdmission =
+    inpatients.data?.find((a) => a.encounterId === selectedEncounterId) ?? null;
 
   const queue = useQueue(QueueStation.CASHIER, 8_000);
   const updateEntry = useUpdateQueueEntry();
@@ -172,6 +190,17 @@ export function CashierWorkspace({
   useEffect(() => {
     if (encounterFromUrl) setSelectedEncounterId(encounterFromUrl);
   }, [encounterFromUrl]);
+
+  // Deep link from the ward chart: /cashier?tab=inpatients&admission=<id>.
+  // Resolved once, as soon as the inpatient list arrives.
+  const [linkedAdmission, setLinkedAdmission] = useState(
+    encounterFromUrl ? "" : admissionFromUrl,
+  );
+  if (linkedAdmission && inpatients.data) {
+    const hit = inpatients.data.find((a) => a.id === linkedAdmission);
+    setLinkedAdmission("");
+    if (hit) setSelectedEncounterId(hit.encounterId);
+  }
 
   useEffect(() => {
     if (!encounterFromUrl && invoiceFromLink.data?.encounterId) {
@@ -238,6 +267,20 @@ export function CashierWorkspace({
           badge={waitingCount}
           emphasize={waitingCount > 0}
         />
+        {!embedded ? (
+          <TabButton
+            active={tab === "inpatients"}
+            onClick={() => setTab("inpatients")}
+            label="Inpatients"
+            badge={
+              inpatients.data?.filter((a) => a.status === "DISCHARGE_PENDING")
+                .length ?? 0
+            }
+            emphasize={
+              (inpatients.data ?? []).some((a) => a.status === "DISCHARGE_PENDING")
+            }
+          />
+        ) : null}
         <TabButton
           active={tab === "debts"}
           onClick={() => setTab("debts")}
@@ -250,7 +293,14 @@ export function CashierWorkspace({
             <TabButton
               active={tab === "expenses"}
               onClick={() => setTab("expenses")}
-              label="Expenses & income"
+              label="Expenses"
+              badge={0}
+              muted
+            />
+            <TabButton
+              active={tab === "income"}
+              onClick={() => setTab("income")}
+              label="Other income"
               badge={0}
               muted
             />
@@ -265,7 +315,8 @@ export function CashierWorkspace({
         ) : null}
       </nav>
 
-      {(tab === "waiting" || tab === "debts") && collecting ? (
+      {(tab === "waiting" || tab === "debts" || tab === "inpatients") &&
+      collecting ? (
         <section className="space-y-3">
           {encounterQuery.isLoading || (invoiceId && invoice.isLoading) ? (
             <LoadingBlock label="Loading amount due" />
@@ -273,6 +324,7 @@ export function CashierWorkspace({
           {invoice.data ? (
             <PaymentPanel
               invoice={invoice.data}
+              inpatientSettlement={selectedAdmission?.status === "DISCHARGE_PENDING"}
               returnStation={returnStation}
               onDone={(next) => finish(next, invoice.data!.id)}
               onBackToQueue={clearCollect}
@@ -424,6 +476,15 @@ export function CashierWorkspace({
         </ExpandablePanel>
       ) : null}
 
+      {tab === "inpatients" ? (
+        <InpatientCashierList
+          admissions={inpatients.data ?? []}
+          loading={inpatients.isLoading}
+          selectedEncounterId={selectedEncounterId}
+          onCollect={(a) => selectEncounter(a.encounterId, "inpatients")}
+        />
+      ) : null}
+
       {tab === "debts" ? (
         <ReceivablesReportPanel
           onCollect={(row) => selectEncounter(row.encounter.id, "debts")}
@@ -433,9 +494,11 @@ export function CashierWorkspace({
       {!embedded && tab === "expenses" ? (
         <div className="space-y-6">
           <ExpenseRecordPanel className="rounded-lg border border-border bg-card p-4 shadow-sm" />
-          <OtherIncomeRecordPanel className="rounded-lg border border-border bg-card p-4 shadow-sm" />
           <ExpensesReportPanel className="rounded-lg border border-border bg-card p-4 shadow-sm" />
         </div>
+      ) : null}
+      {!embedded && tab === "income" ? (
+        <OtherIncomeRecordPanel className="rounded-lg border border-border bg-card p-4 shadow-sm" />
       ) : null}
       {!embedded && tab === "report" ? <PaymentsReportPanel /> : null}
 
@@ -545,12 +608,15 @@ function TabButton({
 
 function PaymentPanel({
   invoice,
+  inpatientSettlement,
   returnStation,
   onDone,
   onBackToQueue,
   onOpenEncounter,
 }: {
   invoice: Invoice;
+  /** Admitted patient whose discharge is ordered: pay later is allowed. */
+  inpatientSettlement?: boolean;
   returnStation?: string | null;
   onDone: (result: CashierResult) => void;
   onBackToQueue?: () => void;
@@ -870,7 +936,13 @@ function PaymentPanel({
             {atCashier && returnStationLabel(returnStation)
               ? ` · then ${returnStationLabel(returnStation)}`
               : ""}
-            {!atCashier ? " · earlier visit (debt)" : ""}
+            {invoice.encounter?.status === "ADMITTED"
+              ? inpatientSettlement
+                ? " · inpatient final bill (discharge ordered)"
+                : " · inpatient running bill (deposit)"
+              : !atCashier
+                ? " · earlier visit (debt)"
+                : ""}
           </p>
           <div className="mt-1.5">{invoiceStateBadge(invoice)}</div>
         </div>
@@ -1081,7 +1153,7 @@ function PaymentPanel({
                 : `Take payment · ${formatCents(amountValid ? amountCents : 0)}`}
             </Button>
           ) : null}
-          {atCashier && dueNow > 0 ? (
+          {(atCashier || inpatientSettlement) && dueNow > 0 ? (
             <Button
               type="button"
               size="lg"

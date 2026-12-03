@@ -99,12 +99,13 @@ export function OtherIncomeRecordPanel({ className }: { className?: string }) {
   return (
     <div className={cn("space-y-4", className)}>
       <div>
-        <h2 className="text-sm font-semibold text-foreground">
-          Record other income
+        <h2 className="text-sm font-semibold text-emerald-700">
+          + Record other income
         </h2>
         <p className="text-xs text-muted">
-          Money received outside patient billing (donations, rent, grants,
-          etc.) - counted in the clinic net report.
+          Money coming <strong>in</strong> from outside health services
+          (donations, rent, grants, etc.). This is income, not an expense -
+          it is <strong>added</strong> to the clinic net.
         </p>
       </div>
 
@@ -251,7 +252,7 @@ export function OtherIncomeRecordPanel({ className }: { className?: string }) {
                 )
               }
             >
-              {create.isPending ? "Saving…" : "Save income"}
+              {create.isPending ? "Saving…" : "+ Save income"}
             </Button>
           </div>
         </div>
@@ -300,8 +301,8 @@ export function OtherIncomeRecordPanel({ className }: { className?: string }) {
                     {row.incomeNumber}
                   </DataTableCell>
                   <DataTableCell>{row.source.name}</DataTableCell>
-                  <DataTableCell className="tabular-nums">
-                    {formatCents(row.amountCents)}
+                  <DataTableCell className="tabular-nums font-medium text-emerald-700">
+                    +{formatCents(row.amountCents)}
                   </DataTableCell>
                   <DataTableCell>
                     {paymentMethodLabel(row.paymentMethod)}

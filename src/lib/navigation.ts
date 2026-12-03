@@ -1,5 +1,6 @@
 import {
   Activity,
+  BedDouble,
   Bell,
   BarChart3,
   FlaskConical,
@@ -93,6 +94,20 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Doctor",
     icon: Stethoscope,
     roles: [Role.CEO, Role.ADMIN, Role.DOCTOR],
+  },
+  {
+    href: "/inpatient",
+    label: "Inpatient / Beds",
+    icon: BedDouble,
+    roles: [
+      Role.CEO,
+      Role.ADMIN,
+      Role.DOCTOR,
+      Role.NURSE,
+      Role.FRONT_DESK,
+      Role.RECEPTIONIST,
+      Role.CASHIER,
+    ],
   },
   {
     href: "/laboratory",

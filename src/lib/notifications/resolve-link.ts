@@ -9,6 +9,10 @@ const TYPE_HINT: Partial<Record<NotificationType, string>> = {
   PAYMENT_COMPLETED: "Cashier",
   REFUND_COMPLETED: "Cashier",
   SYSTEM: "System / billing",
+  ADMISSION_ORDERED: "Inpatient",
+  PATIENT_ADMITTED: "Inpatient",
+  DISCHARGE_ORDERED: "Inpatient",
+  PATIENT_DISCHARGED: "Inpatient",
 };
 
 export function notificationCategory(type: NotificationType): string {
@@ -43,6 +47,9 @@ export function notificationHref(n: Notification): string | null {
     }
     if (t === "invoice") {
       return `/billing/invoices/${n.entityId}`;
+    }
+    if (t === "admission") {
+      return `/inpatient/${n.entityId}`;
     }
     if (t === "payment" || t === "refund") {
       return `/cashier`;

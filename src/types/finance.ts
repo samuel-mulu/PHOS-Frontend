@@ -4,6 +4,8 @@ export const InvoiceItemType = {
   MEDICINE: "MEDICINE",
   PROCEDURE: "PROCEDURE",
   OTHER: "OTHER",
+  /** Inpatient bed day (one line per started 24h). */
+  BED: "BED",
 } as const;
 
 export type InvoiceItemType =

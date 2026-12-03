@@ -1,4 +1,5 @@
 import { api } from "@/lib/api/client";
+import type { ActiveAdmission } from "@/types/inpatient";
 import { dateOfBirthFromAge } from "@/lib/format/age";
 import type { LabOrder } from "@/features/laboratory/api";
 import type { Appointment } from "@/features/appointments/api";
@@ -110,6 +111,8 @@ export type PatientBalance = {
   /** Debt from approved pay later (patient already left the cashier). */
   payLaterCents: number;
   invoices: PatientBalanceInvoice[];
+  /** Open inpatient stay (in or waiting for a ward bed). */
+  activeAdmission?: ActiveAdmission | null;
 };
 
 export async function fetchPatientBalance(id: string) {

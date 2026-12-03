@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { format } from "date-fns";
+import { BedDouble } from "lucide-react";
 import type { Patient } from "@/types/patient";
 import { encounterStatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -44,6 +46,7 @@ export function PatientIdentityBar({
   // Debt from pay later / part payment - visible to every station.
   const balance = usePatientBalance(patient.id);
   const owedCents = balance.data?.outstandingCents ?? 0;
+  const stay = balance.data?.activeAdmission ?? null;
 
   return (
     <>
@@ -57,6 +60,18 @@ export function PatientIdentityBar({
             <span className="rounded-full bg-teal-800 px-2.5 py-0.5 text-xs font-bold text-white dark:bg-teal-900 dark:text-teal-100">
               Visit {visitNumber}
             </span>
+          ) : null}
+          {stay ? (
+            <Link
+              href={`/inpatient/${stay.id}`}
+              className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-900 ring-1 ring-sky-300 hover:bg-sky-200 dark:bg-sky-400/10 dark:text-sky-200"
+              title={`Inpatient ${stay.admissionNumber} - open the ward chart`}
+            >
+              <BedDouble className="h-3.5 w-3.5" aria-hidden />
+              {stay.status === "PENDING_BED"
+                ? "Waiting for a bed"
+                : `Admitted · ${stay.ward?.name ?? "Ward"} / Bed ${stay.bed?.code ?? "-"}`}
+            </Link>
           ) : null}
           {owedCents > 0 ? (
             <span
