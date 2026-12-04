@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -29,8 +28,10 @@ import { uniquePanelLabels } from "@/lib/lab/panels";
 import { PrintPatientLabReport } from "@/components/print/print-patient-lab-report";
 import { PatientEditDialog } from "./patient-edit-dialog";
 import { PatientQrBadge } from "./patient-qr-badge";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 export function PatientProfile({ patientId }: { patientId: string }) {
+  useCalendarSystem();
   const router = useRouter();
   const { data, isLoading, isError, refetch } = usePatientChart(patientId);
   const { data: user } = useCurrentUser();
@@ -163,7 +164,7 @@ export function PatientProfile({ patientId }: { patientId: string }) {
           <InfoRow label="Government ID" value={p.governmentId} />
           <InfoRow
             label="Registered"
-            value={format(new Date(p.createdAt), "dd MMM yyyy HH:mm")}
+            value={formatDate(new Date(p.createdAt), "dd MMM yyyy HH:mm")}
           />
         </InfoCard>
       </section>
@@ -185,7 +186,7 @@ export function PatientProfile({ patientId }: { patientId: string }) {
               {data.encounters.map((enc) => (
                 <DataTableRow key={enc.id}>
                   <DataTableCell>
-                    {format(new Date(enc.startedAt), "dd MMM yyyy HH:mm")}
+                    {formatDate(new Date(enc.startedAt), "dd MMM yyyy HH:mm")}
                   </DataTableCell>
                   <DataTableCell>{enc.service?.name ?? enc.type}</DataTableCell>
                   <DataTableCell>{enc.status.replaceAll("_", " ")}</DataTableCell>
@@ -260,7 +261,7 @@ export function PatientProfile({ patientId }: { patientId: string }) {
               >
                 <span className="font-medium">{rx.status}</span>
                 {" · "}
-                {format(new Date(rx.createdAt), "dd MMM yyyy")}
+                {formatDate(new Date(rx.createdAt), "dd MMM yyyy")}
                 <span className="text-muted">
                   {" - "}
                   {rx.items
@@ -294,7 +295,7 @@ export function PatientProfile({ patientId }: { patientId: string }) {
                 <DataTableRow key={inv.id}>
                   <DataTableCell>{inv.invoiceNumber}</DataTableCell>
                   <DataTableCell className="tabular-nums">
-                    {format(new Date(inv.createdAt), "dd MMM yyyy")}
+                    {formatDate(new Date(inv.createdAt), "dd MMM yyyy")}
                   </DataTableCell>
                   <DataTableCell>
                     {invoiceStateBadge({
@@ -350,7 +351,7 @@ export function PatientProfile({ patientId }: { patientId: string }) {
               {data.appointments.map((a) => (
                 <DataTableRow key={a.id}>
                   <DataTableCell>
-                    {format(new Date(a.scheduledAt), "dd MMM yyyy HH:mm")}
+                    {formatDate(new Date(a.scheduledAt), "dd MMM yyyy HH:mm")}
                   </DataTableCell>
                   <DataTableCell>{a.status.replaceAll("_", " ")}</DataTableCell>
                 </DataTableRow>

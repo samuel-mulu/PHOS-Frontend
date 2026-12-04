@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { format, startOfMonth } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { SimpleDialog } from "@/components/shared/simple-dialog";
 import {
@@ -33,6 +33,13 @@ import {
   paymentMethodLabel,
 } from "@/lib/format/payment-method";
 import { cn } from "@/lib/utils";
+import {
+  todayIso,
+  toApiDayEnd as toApiTo,
+  toApiDayStart as toApiFrom,
+  useCalendarSystem,
+} from "@/lib/format/date";
+import { monthLabel, monthRangeIso } from "@/lib/calendar";
 
 function etbToCents(etb: string): number | null {
   const n = Number(etb);
@@ -40,20 +47,9 @@ function etbToCents(etb: string): number | null {
   return Math.round(n * 100);
 }
 
-function todayIso() {
-  return format(new Date(), "yyyy-MM-dd");
-}
-
-function toApiFrom(date: string) {
-  return new Date(`${date}T00:00:00`).toISOString();
-}
-
-function toApiTo(date: string) {
-  return new Date(`${date}T23:59:59.999`).toISOString();
-}
-
 export function ExpenseRecordPanel({ className }: { className?: string }) {
-  const monthStart = format(startOfMonth(new Date()), "yyyy-MM-dd");
+  const calendar = useCalendarSystem();
+  const monthStart = monthRangeIso(new Date(), calendar).from;
   const today = todayIso();
 
   const categories = useExpenseCategories();
@@ -148,11 +144,10 @@ export function ExpenseRecordPanel({ className }: { className?: string }) {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="exp-date">Expense date</Label>
-                <Input
+                <DateField
                   id="exp-date"
-                  type="date"
                   value={expenseDate}
-                  onChange={(e) => setExpenseDate(e.target.value)}
+                  onChange={(value) => setExpenseDate(value)}
                   className="mt-1"
                 />
               </div>
@@ -258,7 +253,7 @@ export function ExpenseRecordPanel({ className }: { className?: string }) {
               This month (recorded)
             </h2>
             <p className="text-xs font-normal text-muted">
-              {format(new Date(`${monthStart}T12:00:00`), "MMM yyyy")} · void
+              {monthLabel(new Date(), calendar)} · void
               mistakes with a reason
             </p>
           </div>

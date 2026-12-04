@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import type { FamilyPlanningRecord } from "@/features/family-planning/types";
 import type { AncVisit, ObstetricHistory } from "@/features/maternal/types";
 import { ageYears } from "@/lib/format/age";
@@ -12,6 +11,7 @@ import {
   type VisitPrintSectionKey,
 } from "@/lib/print/hiwet-brand";
 import type { Patient } from "@/types/patient";
+import { formatDate } from "@/lib/format/date";
 
 export type VisitNoteSection = VisitPrintSectionKey;
 
@@ -99,7 +99,7 @@ function enumLabel(value?: string | null) {
 function formatShortDate(value?: string | null) {
   if (!value) return "—";
   try {
-    return format(new Date(value), "dd MMM yyyy");
+    return formatDate(new Date(value), "dd MMM yyyy");
   } catch {
     return "—";
   }
@@ -310,7 +310,7 @@ export function buildVisitNoteHtml(input: {
     .filter(Boolean)
     .join(" ");
   const age = ageYears(patient.dateOfBirth);
-  const dateStr = format(new Date(encounter.startedAt), "dd MMMM yyyy");
+  const dateStr = formatDate(new Date(encounter.startedAt), "dd MMMM yyyy");
   const doctor = resolveDoctor(encounter);
 
   const order: VisitNoteSection[] = [

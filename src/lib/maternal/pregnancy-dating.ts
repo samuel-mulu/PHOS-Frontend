@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { formatDate } from "@/lib/format/date";
 
 export const NAEGELE_DAYS = 280;
 
@@ -182,5 +183,5 @@ export function formatGestationalAge(ga: GestationalAge): string {
 export function formatPregnancyDate(iso?: string | null): string | null {
   const date = parseDay(iso);
   if (!date) return null;
-  return format(date, "dd/MM/yyyy");
+  return formatDate(date, "dd/MM/yyyy");
 }

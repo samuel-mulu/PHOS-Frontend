@@ -28,10 +28,12 @@ import {
   buildProceedMessage,
 } from "@/lib/voice/announce";
 import { cn } from "@/lib/utils";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 type ApptFilter = "today" | "all";
 
 export function AppointmentsPanel() {
+  useCalendarSystem();
   const [filter, setFilter] = useState<ApptFilter>("today");
   const today = useMemo(() => new Date(), []);
 
@@ -118,7 +120,7 @@ export function AppointmentsPanel() {
                   <DataTableCell>
                     {filter === "today"
                       ? format(new Date(a.scheduledAt), "HH:mm")
-                      : format(new Date(a.scheduledAt), "dd MMM yyyy HH:mm")}
+                      : formatDate(new Date(a.scheduledAt), "dd MMM yyyy HH:mm")}
                   </DataTableCell>
                   <DataTableCell>
                     {a.patient.firstName} {a.patient.lastName}

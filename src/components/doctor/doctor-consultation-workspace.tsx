@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateTimeField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PatientIdentityBar } from "@/components/shared/patient-identity-bar";
@@ -65,7 +66,6 @@ import {
 import { toast } from "sonner";
 import { LabOrderStatus } from "@/types/lab";
 import { isUltrasoundDescription } from "@/lib/clinical/ultrasound";
-import { format } from "date-fns";
 import {
   useAppointments,
   useCreateAppointment,
@@ -77,6 +77,7 @@ import { PrintPatientLabReport } from "@/components/print/print-patient-lab-repo
 import { PrintMedicalCertificate } from "@/components/print/print-medical-certificate";
 import { PrintObstetricUsReport } from "@/components/print/print-obstetric-us-report";
 import type { ObstetricUsReportFormValues } from "@/features/consultations/obstetric-us-report";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 type Step =
   | "notes"
@@ -110,6 +111,7 @@ export function DoctorConsultationWorkspace({
 }: {
   encounterId: string;
 }) {
+  useCalendarSystem();
   const router = useRouter();
   const encounter = useEncounter(encounterId);
   const consultationQuery = useConsultation(encounterId);
@@ -1003,7 +1005,7 @@ function OrdersCashierAppointment({
             <ul className="mt-3 space-y-1.5 text-sm text-foreground">
               {followUps.map((a) => (
                 <li key={a.id}>
-                  {format(new Date(a.scheduledAt), "dd MMM yyyy, HH:mm")}
+                  {formatDate(new Date(a.scheduledAt), "dd MMM yyyy, HH:mm")}
                   {a.notes ? (
                     <span className="text-muted"> - {a.notes}</span>
                   ) : null}
@@ -1015,10 +1017,9 @@ function OrdersCashierAppointment({
             <div className="mt-3 space-y-3">
               <div>
                 <Label className="mb-1 block text-xs">Date & time</Label>
-                <Input
-                  type="datetime-local"
+                <DateTimeField
                   value={scheduledAt}
-                  onChange={(e) => setScheduledAt(e.target.value)}
+                  onChange={(value) => setScheduledAt(value)}
                   disabled={busy}
                 />
               </div>

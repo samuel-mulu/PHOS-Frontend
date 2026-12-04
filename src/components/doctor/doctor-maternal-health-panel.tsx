@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format, parseISO } from "date-fns";
+import { format } from "date-fns";
 import { PregnancyDatingBanner } from "@/components/maternal/pregnancy-dating-banner";
 import {
   assessPregnancy,
@@ -12,6 +12,7 @@ import {
 } from "@/lib/maternal/pregnancy-dating";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormDateField, FormDateTimeField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { YesNoField } from "@/components/shared/yes-no-field";
@@ -51,13 +52,9 @@ function str(v: unknown) {
   return v == null ? "" : String(v);
 }
 
+/** Date-only API value (`yyyy-MM-ddT00:00:00.000Z`) → `yyyy-MM-dd`; no timezone shift. */
 function dateInput(v?: string | null) {
-  if (!v) return "";
-  try {
-    return format(parseISO(v), "yyyy-MM-dd");
-  } catch {
-    return v.slice(0, 10);
-  }
+  return v && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : "";
 }
 
 function dateTimeLocal(v?: string | null) {
@@ -288,7 +285,7 @@ function ObHistorySection({
         <div className="grid gap-3 sm:grid-cols-2">
           {showLmpDate ? (
             <Field label="LMP date">
-              <Input type="date" disabled={readOnly} {...form.register("lmp")} />
+              <FormDateField disabled={readOnly} control={form.control} name="lmp" />
             </Field>
           ) : null}
           {lmpStatus === "KNOWN" ? (
@@ -307,7 +304,7 @@ function ObHistorySection({
                 datingSource === "ULTRASOUND" ? "Ultrasound EDD" : "Clinical EDD"
               }
             >
-              <Input type="date" disabled={readOnly} {...form.register("edd")} />
+              <FormDateField disabled={readOnly} control={form.control} name="edd" />
             </Field>
           ) : null}
         </div>
@@ -513,7 +510,7 @@ function AncSection({
               <Input type="number" {...form.register("visitNumber")} />
             </Field>
             <Field label="Visit date">
-              <Input type="date" {...form.register("visitDate")} />
+              <FormDateField control={form.control} name="visitDate" />
             </Field>
             <Field label="Risk">
               <select className={selectClass} {...form.register("riskAssessment")}>
@@ -584,7 +581,7 @@ function AncSection({
               <Input type="number" step="0.1" {...form.register("bloodGlucose")} />
             </Field>
             <Field label="Next appointment">
-              <Input type="date" {...form.register("nextAppointment")} />
+              <FormDateField control={form.control} name="nextAppointment" />
             </Field>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -694,10 +691,9 @@ function LaborSection({
         <h2 className="text-sm font-semibold text-foreground">Labor admission</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Admitted at">
-            <Input
-              type="datetime-local"
+            <FormDateTimeField
               disabled={readOnly}
-              {...admissionForm.register("admittedAt")}
+              control={admissionForm.control} name="admittedAt"
             />
           </Field>
           <Field label="GA weeks">
@@ -884,7 +880,7 @@ function LaborSection({
           </h2>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Time">
-              <Input type="datetime-local" {...monitorForm.register("recordedAt")} />
+              <FormDateTimeField control={monitorForm.control} name="recordedAt" />
             </Field>
             <Field label="Dilatation (cm)">
               <Input
@@ -1022,10 +1018,9 @@ function DeliverySection({
       <h2 className="text-sm font-semibold text-foreground">Delivery</h2>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label="Delivered at">
-          <Input
-            type="datetime-local"
+          <FormDateTimeField
             disabled={readOnly}
-            {...form.register("deliveredAt")}
+            control={form.control} name="deliveredAt"
           />
         </Field>
         <Field label="Mode">

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { format } from "date-fns";
 import { CheckCircle2, Circle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,6 +22,7 @@ import {
 } from "@/types/inpatient";
 import { SELECT_CLASS } from "./inpatient-dialog";
 import { printDischargeSummary } from "./inpatient-print";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 /**
  * Discharge in three steps: doctor writes the order + summary, the cashier
@@ -39,6 +39,7 @@ export function InpatientDischargePanel({
   canComplete: boolean;
   canTakePayment: boolean;
 }) {
+  useCalendarSystem();
   const bill = useInpatientBill(admission.id);
   const revoke = useRevokeDischarge(admission.id);
   const complete = useCompleteDischarge(admission.id);
@@ -66,7 +67,7 @@ export function InpatientDischargePanel({
             title="1. Doctor orders discharge"
             text={
               admission.dischargeOrderedAt
-                ? `${format(new Date(admission.dischargeOrderedAt), "dd MMM HH:mm")} · Dr. ${admission.dischargeOrderedBy?.firstName ?? ""} ${admission.dischargeOrderedBy?.lastName ?? ""}`
+                ? `${formatDate(new Date(admission.dischargeOrderedAt), "dd MMM HH:mm")} · Dr. ${admission.dischargeOrderedBy?.firstName ?? ""} ${admission.dischargeOrderedBy?.lastName ?? ""}`
                 : "Summary, diagnosis and home instructions"
             }
           />
@@ -86,7 +87,7 @@ export function InpatientDischargePanel({
             title="3. Patient leaves"
             text={
               admission.dischargedAt
-                ? `${format(new Date(admission.dischargedAt), "dd MMM HH:mm")} · bed sent for cleaning`
+                ? `${formatDate(new Date(admission.dischargedAt), "dd MMM HH:mm")} · bed sent for cleaning`
                 : "Bed is freed for cleaning"
             }
           />

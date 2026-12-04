@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { endOfMonth, format, startOfMonth } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import {
   EmptyState,
@@ -31,13 +31,18 @@ import { formatCents } from "@/lib/format/money";
 import { loadClinicLogoDataUrl } from "@/lib/print/hiwet-brand";
 import { buildReceivablesReportHtml } from "@/lib/print/receivables-report-html";
 import { cn } from "@/lib/utils";
+import {
+  formatDate,
+  todayIso,
+  toApiDayEnd as toApiTo,
+  toApiDayStart as toApiFrom,
+  useCalendarSystem,
+} from "@/lib/format/date";
+import { monthLabel, monthRangeIso } from "@/lib/calendar";
 
 type Preset = "day" | "month" | "range";
 
-const iso = (d: Date) => format(d, "yyyy-MM-dd");
-const toApiFrom = (date: string) => new Date(`${date}T00:00:00`).toISOString();
-const toApiTo = (date: string) => new Date(`${date}T23:59:59.999`).toISOString();
-const label = (date: string) => format(new Date(`${date}T12:00:00`), "dd MMM yyyy");
+const label = (date: string) => formatDate(new Date(`${date}T12:00:00`), "dd MMM yyyy");
 
 async function printPdf(report: ReceivablesReport, from: string, to: string) {
   const logoUrl = await loadClinicLogoDataUrl();
@@ -62,7 +67,7 @@ function downloadCsv(report: ReceivablesReport) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `unpaid-debts-${iso(new Date())}.csv`;
+  a.download = `unpaid-debts-${todayIso()}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -81,22 +86,33 @@ export function ReceivablesReportPanel({
   /** Cashier only: open this invoice to collect or waive. */
   onCollect?: (row: ReceivableRow) => void;
 }) {
-  const now = new Date();
+  const calendar = useCalendarSystem();
   const [preset, setPreset] = useState<Preset>("month");
-  const [from, setFrom] = useState(iso(startOfMonth(now)));
-  const [to, setTo] = useState(iso(endOfMonth(now)));
+  const [from, setFrom] = useState(() => monthRangeIso(new Date(), calendar).from);
+  const [to, setTo] = useState(() => monthRangeIso(new Date(), calendar).to);
+  // Re-snap the "This month" preset when the header calendar (G.C./E.C.) flips.
+  const [rangeCalendar, setRangeCalendar] = useState(calendar);
+  if (rangeCalendar !== calendar) {
+    setRangeCalendar(calendar);
+    if (preset === "month") {
+      const r = monthRangeIso(new Date(), calendar);
+      setFrom(r.from);
+      setTo(r.to);
+    }
+  }
   const [search, setSearch] = useState("");
   const query = useReceivables(toApiFrom(from), toApiTo(to));
 
   function applyPreset(next: Preset) {
     setPreset(next);
-    const d = new Date();
     if (next === "day") {
-      setFrom(iso(d));
-      setTo(iso(d));
+      const d = todayIso();
+      setFrom(d);
+      setTo(d);
     } else if (next === "month") {
-      setFrom(iso(startOfMonth(d)));
-      setTo(iso(endOfMonth(d)));
+      const r = monthRangeIso(new Date(), calendar);
+      setFrom(r.from);
+      setTo(r.to);
     }
   }
 
@@ -139,7 +155,7 @@ export function ReceivablesReportPanel({
           {(
             [
               ["day", "Today"],
-              ["month", "This month"],
+              ["month", calendar === "ethiopian" ? monthLabel(new Date(), calendar) : "This month"],
               ["range", "Custom range"],
             ] as const
           ).map(([id, text]) => (
@@ -160,26 +176,24 @@ export function ReceivablesReportPanel({
         </div>
         <div>
           <Label htmlFor="debt-from">From</Label>
-          <Input
+          <DateField
             id="debt-from"
-            type="date"
             value={from}
-            onChange={(e) => {
+            onChange={(value) => {
               setPreset("range");
-              setFrom(e.target.value);
+              setFrom(value);
             }}
             className="mt-1 w-auto"
           />
         </div>
         <div>
           <Label htmlFor="debt-to">To</Label>
-          <Input
+          <DateField
             id="debt-to"
-            type="date"
             value={to}
-            onChange={(e) => {
+            onChange={(value) => {
               setPreset("range");
-              setTo(e.target.value);
+              setTo(value);
             }}
             className="mt-1 w-auto"
           />
@@ -299,7 +313,7 @@ export function ReceivablesReportPanel({
                       <DataTableCell>
                         <div>{r.invoiceNumber}</div>
                         <div className="text-xs text-muted">
-                          {format(new Date(r.issuedAt), "dd MMM yyyy")}
+                          {formatDate(new Date(r.issuedAt), "dd MMM yyyy")}
                         </div>
                       </DataTableCell>
                       <DataTableCell className="tabular-nums">

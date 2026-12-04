@@ -6,6 +6,7 @@ import {
   printInlineField,
   wrapHiwetPrintDocument,
 } from "@/lib/print/hiwet-print-shell";
+import { formatDate, formatDateOnly } from "@/lib/format/date";
 
 function escapeHtml(value: string) {
   return value
@@ -58,11 +59,11 @@ export function buildLaborChartHtml(input: {
       ? String((obstetric?.term ?? 0) + (obstetric?.preterm ?? 0))
       : "";
   const lnmp = obstetric?.lmp
-    ? format(new Date(obstetric.lmp), "dd/MM/yyyy")
+    ? formatDateOnly(obstetric.lmp, "dd/MM/yyyy")
     : obstetric?.lmpStatus === "UNKNOWN"
       ? "Unknown"
       : "";
-  const edd = obstetric?.edd ? format(new Date(obstetric.edd), "dd/MM/yyyy") : "";
+  const edd = obstetric?.edd ? formatDateOnly(obstetric.edd, "dd/MM/yyyy") : "";
   const f = (label: string, value: string, full = false) => printInlineField(label, value, full);
   const wide = (label: string, value: string) =>
     printInlineField(label, value).replace('class="inline-field"', 'class="inline-field wide"');
@@ -70,7 +71,7 @@ export function buildLaborChartHtml(input: {
   const entries = labor.monitoringEntries ?? [];
   const filled = entries.map(
     (e) => `<tr>
-      <td>${txt(format(new Date(e.recordedAt), "HH:mm"))}<br/><span style="font-size:7pt;color:#64748b">${txt(format(new Date(e.recordedAt), "dd/MM"))}</span></td>
+      <td>${txt(formatDate(new Date(e.recordedAt), "HH:mm"))}<br/><span style="font-size:7pt;color:#64748b">${txt(format(new Date(e.recordedAt), "dd/MM"))}</span></td>
       <td>${e.systolic != null || e.diastolic != null ? `${txt(e.systolic ?? "")}/${txt(e.diastolic ?? "")}` : ""}</td>
       <td>${txt(e.respiratoryRate)}</td>
       <td>${txt(e.temperatureC)}</td>
@@ -137,7 +138,7 @@ export function buildLaborChartHtml(input: {
     title: `Labor follow up chart - ${name}`,
     mainHtml,
     logoUrl: input.logoUrl,
-    headerMetaHtml: `<strong>Date:</strong> ${escapeHtml(format(new Date(labor.admittedAt), "dd/MM/yyyy"))}`,
+    headerMetaHtml: `<strong>Date:</strong> ${escapeHtml(formatDate(new Date(labor.admittedAt), "dd/MM/yyyy"))}`,
     encounterNumber: input.admissionNumber ?? "",
     sidebar: true,
     extraCss: EXTRA_CSS,

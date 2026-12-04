@@ -12,8 +12,10 @@ import {
   useOpenCashSession,
 } from "@/features/cash-sessions/hooks";
 import { formatCents } from "@/lib/format/money";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 export function ReconciliationWorkspace() {
+  useCalendarSystem();
   const session = useCurrentCashSession();
   const open = useOpenCashSession();
   const [floatCents, setFloatCents] = useState(0);
@@ -67,7 +69,7 @@ export function ReconciliationWorkspace() {
         <div className="space-y-4 rounded-lg border bg-card p-4 shadow-sm">
           <h2 className="text-sm font-semibold">Active session</h2>
           <p className="text-sm text-foreground">
-            Opened {new Date(session.data.openedAt).toLocaleString()}
+            Opened {formatDate(session.data.openedAt, "dd MMM yyyy HH:mm")}
           </p>
           <p className="text-sm">
             Opening float: {formatCents(session.data.openingFloatCents)}

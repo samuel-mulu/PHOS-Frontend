@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { endOfMonth, format, startOfMonth } from "date-fns";
 import { loadClinicLogoDataUrl } from "@/lib/print/hiwet-brand";
 import { buildExpensesReportHtml } from "@/lib/print/expenses-report-html";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import {
   EmptyState,
@@ -36,28 +35,16 @@ import {
 import { formatCents } from "@/lib/format/money";
 import { paymentMethodLabel } from "@/lib/format/payment-method";
 import { cn } from "@/lib/utils";
+import {
+  formatDate,
+  todayIso,
+  toApiDayEnd as toApiTo,
+  toApiDayStart as toApiFrom,
+  useCalendarSystem,
+} from "@/lib/format/date";
+import { monthLabel, monthRangeIso } from "@/lib/calendar";
 
 type Preset = "day" | "month" | "range";
-
-function todayIso() {
-  return format(new Date(), "yyyy-MM-dd");
-}
-
-function toApiFrom(date: string) {
-  return new Date(`${date}T00:00:00`).toISOString();
-}
-
-function toApiTo(date: string) {
-  return new Date(`${date}T23:59:59.999`).toISOString();
-}
-
-function monthRangeIso() {
-  const now = new Date();
-  return {
-    from: format(startOfMonth(now), "yyyy-MM-dd"),
-    to: format(endOfMonth(now), "yyyy-MM-dd"),
-  };
-}
 
 async function printPdf(
   report: ExpenseReport,
@@ -67,8 +54,8 @@ async function printPdf(
   otherIncome: OtherIncomeReport | null,
 ) {
   const logoUrl = await loadClinicLogoDataUrl();
-  const fromLabel = format(new Date(`${from}T12:00:00`), "dd MMM yyyy");
-  const toLabel = format(new Date(`${to}T12:00:00`), "dd MMM yyyy");
+  const fromLabel = formatDate(new Date(`${from}T12:00:00`), "dd MMM yyyy");
+  const toLabel = formatDate(new Date(`${to}T12:00:00`), "dd MMM yyyy");
   const html = buildExpensesReportHtml({
     report,
     fromLabel,
@@ -112,21 +99,31 @@ export function ExpensesReportPanel({
   className?: string;
   showHeading?: boolean;
 }) {
-  const initialMonth = monthRangeIso();
+  const calendar = useCalendarSystem();
   const [preset, setPreset] = useState<Preset>("month");
-  const [from, setFrom] = useState(initialMonth.from);
-  const [to, setTo] = useState(initialMonth.to);
+  const [from, setFrom] = useState(() => monthRangeIso(new Date(), calendar).from);
+  const [to, setTo] = useState(() => monthRangeIso(new Date(), calendar).to);
+  // Re-snap the "This month" preset when the header calendar (G.C./E.C.) flips.
+  const [rangeCalendar, setRangeCalendar] = useState(calendar);
+  if (rangeCalendar !== calendar) {
+    setRangeCalendar(calendar);
+    if (preset === "month") {
+      const r = monthRangeIso(new Date(), calendar);
+      setFrom(r.from);
+      setTo(r.to);
+    }
+  }
 
   function applyPreset(next: Preset) {
     setPreset(next);
-    const now = new Date();
     if (next === "day") {
       const d = todayIso();
       setFrom(d);
       setTo(d);
     } else if (next === "month") {
-      setFrom(format(startOfMonth(now), "yyyy-MM-dd"));
-      setTo(format(endOfMonth(now), "yyyy-MM-dd"));
+      const r = monthRangeIso(new Date(), calendar);
+      setFrom(r.from);
+      setTo(r.to);
     }
   }
 
@@ -176,7 +173,7 @@ export function ExpensesReportPanel({
     [query.data],
   );
 
-  const periodLabel = `${format(new Date(`${from}T12:00:00`), "dd MMM yyyy")} – ${format(new Date(`${to}T12:00:00`), "dd MMM yyyy")}`;
+  const periodLabel = `${formatDate(new Date(`${from}T12:00:00`), "dd MMM yyyy")} – ${formatDate(new Date(`${to}T12:00:00`), "dd MMM yyyy")}`;
 
   const recordedRows = useMemo(
     () => (query.data?.rows ?? []).filter((r) => r.status === "RECORDED"),
@@ -202,7 +199,7 @@ export function ExpensesReportPanel({
           {(
             [
               ["day", "Today"],
-              ["month", "This month"],
+              ["month", calendar === "ethiopian" ? monthLabel(new Date(), calendar) : "This month"],
               ["range", "Custom range"],
             ] as const
           ).map(([id, label]) => (
@@ -225,26 +222,24 @@ export function ExpensesReportPanel({
         <div className="flex flex-wrap items-end gap-2">
           <div>
             <Label htmlFor="exp-report-from">From</Label>
-            <Input
+            <DateField
               id="exp-report-from"
-              type="date"
               value={from}
-              onChange={(e) => {
+              onChange={(value) => {
                 setPreset("range");
-                setFrom(e.target.value);
+                setFrom(value);
               }}
               className="mt-1 w-auto"
             />
           </div>
           <div>
             <Label htmlFor="exp-report-to">To</Label>
-            <Input
+            <DateField
               id="exp-report-to"
-              type="date"
               value={to}
-              onChange={(e) => {
+              onChange={(value) => {
                 setPreset("range");
-                setTo(e.target.value);
+                setTo(value);
               }}
               className="mt-1 w-auto"
             />

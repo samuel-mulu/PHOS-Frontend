@@ -1,9 +1,9 @@
 "use client";
 
-import { format } from "date-fns";
 import { formatCents } from "@/lib/format/money";
 import { paymentMethodLabel } from "@/lib/format/payment-method";
 import { APP_NAME } from "@/lib/constants";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 function escapeHtml(value: string) {
   return value
@@ -35,6 +35,7 @@ export function PrintReceipt({
   onPrint,
   ...r
 }: ReceiptData & { onPrint?: () => void }) {
+  useCalendarSystem();
   const print = () => {
     const row = (label: string, value: string, cls = "") =>
       `<tr class="${cls}"><td>${escapeHtml(label)}</td><td class="num">${escapeHtml(value)}</td></tr>`;
@@ -81,7 +82,7 @@ export function PrintReceipt({
     ${row("Invoice", r.invoiceNumber)}
     ${row("Patient", r.patientName)}
     ${row("Method", paymentMethodLabel(r.method))}
-    ${row("Date", format(new Date(), "dd MMM yyyy HH:mm"))}
+    ${row("Date", formatDate(new Date(), "dd MMM yyyy HH:mm"))}
     ${row("Paid now", formatCents(r.amountCents), "total")}
     ${summary}
   </table>

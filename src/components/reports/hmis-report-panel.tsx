@@ -2,9 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { LoadingBlock, ErrorState } from "@/components/shared/state-blocks";
@@ -24,6 +23,14 @@ import {
 import { loadClinicLogoDataUrl } from "@/lib/print/hiwet-brand";
 import { buildHmisReportHtml, openPrintWindow } from "@/lib/print/hmis-report-html";
 import { cn } from "@/lib/utils";
+import {
+  formatDate,
+  todayIso,
+  toApiDayEnd,
+  toApiDayStart,
+  useCalendarSystem,
+} from "@/lib/format/date";
+import { monthRangeIso } from "@/lib/calendar";
 
 const TABS: { id: HmisForm; label: string }[] = [
   { id: "lab", label: "Laboratory" },
@@ -358,10 +365,17 @@ function MonthlyView({ clinic }: { clinic: HmisClinic }) {
 }
 
 export function HmisReportPanel({ full = false }: { full?: boolean }) {
-  const [from, setFrom] = useState(() =>
-    new Date(new Date().setDate(1)).toISOString().slice(0, 10),
-  );
-  const [to, setTo] = useState(() => new Date().toISOString().slice(0, 10));
+  const calendar = useCalendarSystem();
+  // Month-to-date in the header calendar (Ethiopian month start in E.C. mode).
+  const [from, setFrom] = useState(() => monthRangeIso(new Date(), calendar).from);
+  const [to, setTo] = useState(() => todayIso());
+  const [rangeCalendar, setRangeCalendar] = useState(calendar);
+  if (rangeCalendar !== calendar) {
+    setRangeCalendar(calendar);
+    if (from === monthRangeIso(new Date(), rangeCalendar).from) {
+      setFrom(monthRangeIso(new Date(), calendar).from);
+    }
+  }
   const [tab, setTab] = useState<HmisForm>(full ? "monthly" : "lab");
   const [printing, setPrinting] = useState(false);
 
@@ -369,8 +383,8 @@ export function HmisReportPanel({ full = false }: { full?: boolean }) {
     queryKey: ["reports", "hmis", from, to],
     queryFn: () =>
       fetchHmisReport(
-        new Date(from).toISOString(),
-        new Date(`${to}T23:59:59`).toISOString(),
+        toApiDayStart(from),
+        toApiDayEnd(to),
       ),
     enabled: Boolean(from && to),
   });
@@ -425,20 +439,18 @@ export function HmisReportPanel({ full = false }: { full?: boolean }) {
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <Label htmlFor="hmis-from">From</Label>
-            <Input
+            <DateField
               id="hmis-from"
-              type="date"
               value={from}
-              onChange={(e) => setFrom(e.target.value)}
+              onChange={(value) => setFrom(value)}
             />
           </div>
           <div>
             <Label htmlFor="hmis-to">To</Label>
-            <Input
+            <DateField
               id="hmis-to"
-              type="date"
               value={to}
-              onChange={(e) => setTo(e.target.value)}
+              onChange={(value) => setTo(value)}
             />
           </div>
           <Button type="button" variant="outline" onClick={() => void query.refetch()}>
@@ -468,8 +480,8 @@ export function HmisReportPanel({ full = false }: { full?: boolean }) {
       {report?.clinic ? (
         <>
           <p className="text-sm text-foreground">
-            {report.facility} · {format(new Date(report.period.from), "dd MMM yyyy")} –{" "}
-            {format(new Date(report.period.to), "dd MMM yyyy")}
+            {report.facility} · {formatDate(new Date(report.period.from), "dd MMM yyyy")} –{" "}
+            {formatDate(new Date(report.period.to), "dd MMM yyyy")}
           </p>
           {tab === "lab" ? <LabView clinic={report.clinic} /> : null}
           {tab === "weekly" ? <WeeklyView clinic={report.clinic} /> : null}

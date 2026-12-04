@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { format } from "date-fns";
 import { BedDouble } from "lucide-react";
 import type { Patient } from "@/types/patient";
 import { encounterStatusBadge } from "@/components/shared/status-badge";
@@ -11,6 +10,7 @@ import { SimpleDialog } from "@/components/shared/simple-dialog";
 import { formatAge } from "@/lib/format/age";
 import { formatCents } from "@/lib/format/money";
 import { usePatientBalance } from "@/features/patients/hooks";
+import { formatDateOnly, useCalendarSystem } from "@/lib/format/date";
 
 export function PatientIdentityBar({
   patient,
@@ -38,6 +38,7 @@ export function PatientIdentityBar({
     lastName: string;
   } | null;
 }) {
+  useCalendarSystem();
   const [detailOpen, setDetailOpen] = useState(false);
   const name = [patient.firstName, patient.middleName, patient.lastName]
     .filter(Boolean)
@@ -130,7 +131,7 @@ export function PatientIdentityBar({
           <dt className="text-muted">Date of birth</dt>
           <dd className="text-foreground">
             {patient.dateOfBirth
-              ? format(new Date(patient.dateOfBirth), "dd MMM yyyy")
+              ? formatDateOnly(patient.dateOfBirth, "dd MMM yyyy")
               : "-"}
           </dd>
 

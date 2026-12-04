@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import {
   labPmCell,
   labTotalCell,
@@ -9,22 +8,7 @@ import {
   type HmisWeeklyRow,
 } from "@/features/reports/hmis";
 import { wrapHiwetPrintDocument } from "@/lib/print/hiwet-print-shell";
-
-const ETH_MONTHS = [
-  "Meskerem",
-  "Tikimt",
-  "Hidar",
-  "Tahsas",
-  "Tir",
-  "Yekatit",
-  "Megabit",
-  "Miazia",
-  "Ginbot",
-  "Sene",
-  "Hamle",
-  "Nehase",
-  "Pagume",
-];
+import { formatDate, getCalendarSystem } from "@/lib/format/date";
 
 const FORM_TITLE: Record<HmisForm, string> = {
   lab: "Laboratory report",
@@ -55,39 +39,6 @@ function escapeHtml(value: string) {
     .replaceAll('"', "&quot;");
 }
 
-function gregorianToJdn(year: number, month: number, day: number) {
-  const a = Math.floor((14 - month) / 12);
-  const y = year + 4800 - a;
-  const m = month + 12 * a - 3;
-  return (
-    day +
-    Math.floor((153 * m + 2) / 5) +
-    365 * y +
-    Math.floor(y / 4) -
-    Math.floor(y / 100) +
-    Math.floor(y / 400) -
-    32045
-  );
-}
-
-function ethiopianLabel(date: Date) {
-  const jdn = gregorianToJdn(
-    date.getFullYear(),
-    date.getMonth() + 1,
-    date.getDate(),
-  );
-  const epoch = 1723856;
-  const r = (jdn - epoch) % 1461;
-  const n = (r % 365) + 365 * Math.floor(r / 1460);
-  const year =
-    4 * Math.floor((jdn - epoch) / 1461) +
-    Math.floor(r / 365) -
-    Math.floor(r / 1460);
-  const month = Math.floor(n / 30) + 1;
-  const day = (n % 30) + 1;
-  const name = ETH_MONTHS[month - 1] ?? `Month ${month}`;
-  return `${day} ${name} ${year} E.C.`;
-}
 
 function dash(value: number | null) {
   return value == null ? "—" : String(value);
@@ -281,10 +232,13 @@ export function buildHmisReportHtml(input: {
   if (!clinic) return "";
   const from = new Date(input.report.period.from);
   const to = new Date(input.report.period.to);
-  const fromLabel = format(from, "dd MMM yyyy");
-  const toLabel = format(to, "dd MMM yyyy");
-  const ethFrom = ethiopianLabel(from);
-  const ethTo = ethiopianLabel(to);
+  const fromLabel = formatDate(from, "dd MMM yyyy");
+  const toLabel = formatDate(to, "dd MMM yyyy");
+  // From/To follow the header calendar; the extra line shows the other calendar.
+  const otherCal = getCalendarSystem() === "ethiopian" ? "gregorian" : "ethiopian";
+  const otherTag = otherCal === "ethiopian" ? "E.C." : "G.C.";
+  const ethFrom = `${formatDate(from, "d MMMM yyyy", otherCal)} ${otherTag}`;
+  const ethTo = `${formatDate(to, "d MMMM yyyy", otherCal)} ${otherTag}`;
   const body =
     input.form === "lab"
       ? labBody(clinic)
@@ -296,7 +250,7 @@ export function buildHmisReportHtml(input: {
     <div class="meta-line"><span class="meta-label">Report</span><span class="meta-value">${escapeHtml(FORM_TITLE[input.form])}</span></div>
     <div class="meta-line"><span class="meta-label">From</span><span class="meta-value">${escapeHtml(fromLabel)}</span></div>
     <div class="meta-line"><span class="meta-label">To</span><span class="meta-value">${escapeHtml(toLabel)}</span></div>
-    <div class="meta-line"><span class="meta-label">E.C.</span><span class="meta-value">${escapeHtml(ethFrom === ethTo ? ethFrom : `${ethFrom} – ${ethTo}`)}</span></div>
+    <div class="meta-line"><span class="meta-label">${otherTag}</span><span class="meta-value">${escapeHtml(ethFrom === ethTo ? ethFrom : `${ethFrom} – ${ethTo}`)}</span></div>
   `;
 
   return wrapHiwetPrintDocument({

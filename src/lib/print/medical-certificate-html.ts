@@ -1,9 +1,9 @@
-import { format } from "date-fns";
 import {
   printBlockField,
   printInlineField,
   wrapHiwetPrintDocument,
 } from "@/lib/print/hiwet-print-shell";
+import { formatDate } from "@/lib/format/date";
 
 export type MedicalCertificateFormValues = {
   cardNo: string;
@@ -29,7 +29,7 @@ function displayDate(iso?: string) {
   if (!iso?.trim()) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.trim();
-  return format(d, "dd MMMM yyyy");
+  return formatDate(d, "dd MMMM yyyy");
 }
 
 export function buildMedicalCertificateHtml(input: {

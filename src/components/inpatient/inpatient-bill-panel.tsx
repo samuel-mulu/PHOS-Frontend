@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { format } from "date-fns";
 import { Printer, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -25,6 +24,7 @@ import { cn } from "@/lib/utils";
 import type { AdmissionDetail } from "@/types/inpatient";
 import { SELECT_CLASS } from "./inpatient-dialog";
 import { printInpatientBill } from "./inpatient-print";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 const TYPE_LABEL: Record<string, string> = {
   BED: "Bed days",
@@ -45,6 +45,7 @@ export function InpatientBillPanel({
   canAddCharge: boolean;
   canTakePayment: boolean;
 }) {
+  useCalendarSystem();
   const bill = useInpatientBill(admission.id);
   const inBed = admission.status === "ADMITTED" || admission.status === "DISCHARGE_PENDING";
 
@@ -124,7 +125,7 @@ export function InpatientBillPanel({
             {b.invoice!.payments.map((p) => (
               <li key={p.id} className="flex justify-between gap-3">
                 <span>
-                  {format(new Date(p.createdAt), "dd MMM HH:mm")} · {p.paymentNumber} ·{" "}
+                  {formatDate(new Date(p.createdAt), "dd MMM HH:mm")} · {p.paymentNumber} ·{" "}
                   {paymentMethodLabel(p.method)}
                 </span>
                 <span className="font-medium text-emerald-700">
@@ -135,7 +136,7 @@ export function InpatientBillPanel({
             {b.invoice!.adjustments.map((a) => (
               <li key={a.id} className="flex justify-between gap-3 text-muted">
                 <span>
-                  {format(new Date(a.createdAt), "dd MMM HH:mm")} ·{" "}
+                  {formatDate(new Date(a.createdAt), "dd MMM HH:mm")} ·{" "}
                   {a.type === "DEFER" ? "Pay later" : a.type === "WAIVE" ? "Waived" : "Cancelled"} · {a.reason}
                 </span>
                 <span>{formatCents(a.amountCents)}</span>

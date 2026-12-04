@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,6 +16,7 @@ import {
 import { EmptyState, LoadingBlock } from "@/components/shared/state-blocks";
 import { useAddObservation, useObservations } from "@/features/inpatient/hooks";
 import type { ObservationBody } from "@/features/inpatient/api";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 const FIELDS: Array<{
   key: keyof Omit<ObservationBody, "note">;
@@ -51,6 +51,7 @@ export function InpatientVitalsPanel({
   admissionId: string;
   canRecord: boolean;
 }) {
+  useCalendarSystem();
   const list = useObservations(admissionId);
   const add = useAddObservation(admissionId);
   const [form, setForm] = useState(empty);
@@ -146,7 +147,7 @@ export function InpatientVitalsPanel({
           <DataTableBody>
             {list.data!.map((o) => (
               <DataTableRow key={o.id}>
-                <DataTableCell>{format(new Date(o.recordedAt), "dd MMM HH:mm")}</DataTableCell>
+                <DataTableCell>{formatDate(new Date(o.recordedAt), "dd MMM HH:mm")}</DataTableCell>
                 <DataTableCell
                   className={Number(o.temperatureC) >= 38 ? "font-semibold text-red-600" : ""}
                 >

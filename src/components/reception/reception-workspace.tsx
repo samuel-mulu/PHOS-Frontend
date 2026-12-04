@@ -15,6 +15,7 @@ import {
 import { PatientIdentityBar } from "@/components/shared/patient-identity-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateTimeField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { PatientRegisterForm } from "@/components/patients/patient-register-form";
 import { usePatient } from "@/features/patients/hooks";
@@ -284,10 +285,9 @@ export function ReceptionWorkspace({
                 <PatientIdentityBar patient={schedulePatient} />
                 <div>
                   <Label className="mb-1 block text-xs">Date & time</Label>
-                  <Input
-                    type="datetime-local"
+                  <DateTimeField
                     value={scheduledAt}
-                    onChange={(e) => setScheduledAt(e.target.value)}
+                    onChange={(value) => setScheduledAt(value)}
                   />
                 </div>
                 <div>

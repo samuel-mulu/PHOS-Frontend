@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import {
   DataTable,
@@ -25,10 +25,12 @@ import {
 import { useMedicines } from "@/features/prescriptions/hooks";
 import { useCurrentUser } from "@/features/auth/hooks";
 import { Role } from "@/types/role";
+import { formatDateOnly, useCalendarSystem } from "@/lib/format/date";
 
 type Tab = "stock" | "low" | "expiring" | "receive" | "adjust";
 
 export function InventoryWorkspace() {
+  useCalendarSystem();
   const [tab, setTab] = useState<Tab>("stock");
   const { data: user } = useCurrentUser();
   const canMutate =
@@ -108,7 +110,7 @@ function StockTab() {
                   {m.batches.map((b) => (
                     <div key={b.id}>
                       {b.batchNumber}: {b.quantityRemaining} (exp{" "}
-                      {format(new Date(b.expiryDate), "yyyy-MM-dd")})
+                      {formatDateOnly(b.expiryDate, "dd MMM yyyy")})
                     </div>
                   ))}
                 </DataTableCell>
@@ -158,7 +160,7 @@ function ExpiringTab() {
               <DataTableCell>{b.batchNumber}</DataTableCell>
               <DataTableCell>{b.quantityRemaining}</DataTableCell>
               <DataTableCell>
-                {format(new Date(b.expiryDate), "dd MMM yyyy")}
+                {formatDateOnly(b.expiryDate, "dd MMM yyyy")}
               </DataTableCell>
             </DataTableRow>
           ))}
@@ -218,7 +220,7 @@ function ReceiveTab({ enabled }: { enabled: boolean }) {
         <Input value={batchNumber} onChange={(e) => setBatchNumber(e.target.value)} required />
       </Field>
       <Field label="Expiry date">
-        <Input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} required />
+        <DateField value={expiryDate} onChange={(value) => setExpiryDate(value)} required />
       </Field>
       <Field label="Quantity">
         <Input type="number" min={1} value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} />

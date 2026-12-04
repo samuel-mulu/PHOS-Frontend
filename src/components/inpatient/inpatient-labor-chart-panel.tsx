@@ -6,6 +6,7 @@ import { Baby, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import {
   DataTable,
@@ -30,6 +31,7 @@ import { loadClinicLogoDataUrl } from "@/lib/print/hiwet-brand";
 import { buildLaborChartHtml } from "@/lib/print/labor-chart-html";
 import { cn } from "@/lib/utils";
 import type { AdmissionDetail } from "@/types/inpatient";
+import { formatDate, formatDateOnly, useCalendarSystem } from "@/lib/format/date";
 
 const MEMBRANE_OPTIONS = ["Intact", "Ruptured - clear", "Ruptured - meconium", "Ruptured - blood stained"];
 
@@ -41,6 +43,7 @@ export function InpatientLaborChartPanel({
   admission: AdmissionDetail;
   canRecord: boolean;
 }) {
+  useCalendarSystem();
   const encounterId = admission.encounterId;
   const patientId = admission.patient.id;
   const labor = useLabor(encounterId);
@@ -164,7 +167,7 @@ function ChartHeader({
     <Card className="space-y-3 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold uppercase tracking-wide">Labor follow up chart</h3>
-        <span className="text-sm text-muted">Date: {format(new Date(labor.admittedAt), "dd/MM/yyyy")}</span>
+        <span className="text-sm text-muted">Date: {formatDate(new Date(labor.admittedAt), "dd/MM/yyyy")}</span>
       </div>
       <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-6">
         <Info label="Name" value={name} className="lg:col-span-2" />
@@ -175,15 +178,14 @@ function ChartHeader({
 
         <Field label="LNMP" id="lc-lmp" className="lg:col-span-2">
           <div className="flex items-center gap-2">
-            <Input
+            <DateField
               id="lc-lmp"
               className={field}
-              type="date"
               value={form.lmp}
               disabled={!canEdit || form.lmpUnknown}
-              onChange={(e) => {
+              onChange={(value) => {
                 setLmpTouched(true);
-                set("lmp")(e);
+                setForm((p) => ({ ...p, lmp: value }));
               }}
             />
             <label className="flex items-center gap-1 whitespace-nowrap text-xs">
@@ -200,7 +202,7 @@ function ChartHeader({
             </label>
           </div>
         </Field>
-        <Info label="EDD" value={obstetric?.edd ? format(new Date(obstetric.edd), "dd/MM/yyyy") : "-"} />
+        <Info label="EDD" value={obstetric?.edd ? formatDateOnly(obstetric.edd, "dd/MM/yyyy") : "-"} />
         <Field label="GA (weeks)" id="lc-ga"><Input id="lc-ga" className={field} type="number" min="0" max="45" value={form.gaWeeks} onChange={set("gaWeeks")} disabled={!canEdit} /></Field>
         <Field label="Blood group" id="lc-bg"><Input id="lc-bg" className={field} value={form.bloodGroup} onChange={set("bloodGroup")} placeholder="O+ve" disabled={!canEdit} /></Field>
         <Field label="Hgb (g/dL)" id="lc-hgb"><Input id="lc-hgb" className={field} type="number" step="0.1" value={form.hgb} onChange={set("hgb")} disabled={!canEdit} /></Field>
@@ -354,7 +356,7 @@ function ChartTable({
               <DataTableCell className="text-center">
                 <span title={e.recordedBy ? `Recorded by ${e.recordedBy.firstName} ${e.recordedBy.lastName}` : undefined}>
                   {format(new Date(e.recordedAt), "HH:mm")}
-                  <span className="block text-2xs text-muted">{format(new Date(e.recordedAt), "dd MMM")}</span>
+                  <span className="block text-2xs text-muted">{formatDate(new Date(e.recordedAt), "dd MMM")}</span>
                 </span>
               </DataTableCell>
               <DataTableCell className="text-center">{e.systolic != null ? `${e.systolic}/${e.diastolic ?? "?"}` : ""}</DataTableCell>

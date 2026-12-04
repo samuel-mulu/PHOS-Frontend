@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format, parseISO } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormDateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { YesNoField } from "@/components/shared/yes-no-field";
@@ -29,13 +29,9 @@ function methodLabel(value?: string | null) {
   return value.replaceAll("_", " ");
 }
 
+/** Date-only API value (`yyyy-MM-ddT00:00:00.000Z`) → `yyyy-MM-dd`; no timezone shift. */
 function dateInput(v?: string | null) {
-  if (!v) return "";
-  try {
-    return format(parseISO(v), "yyyy-MM-dd");
-  } catch {
-    return v.slice(0, 10);
-  }
+  return v && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : "";
 }
 
 function Field({
@@ -209,10 +205,10 @@ export function DoctorFamilyPlanningPanel({
               <Input {...form.register("pregnancyStatus")} />
             </Field>
             <Field label="Procedure date">
-              <Input type="date" {...form.register("procedureDate")} />
+              <FormDateField control={form.control} name="procedureDate" />
             </Field>
             <Field label="Next appointment">
-              <Input type="date" {...form.register("nextAppointment")} />
+              <FormDateField control={form.control} name="nextAppointment" />
             </Field>
             <Field label="Outcome">
               <select className={selectClass} {...form.register("outcome")}>

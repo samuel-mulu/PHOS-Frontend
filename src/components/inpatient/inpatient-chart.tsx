@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
 import { Card } from "@/components/ui/card";
 import { ClinicalNotesThread } from "@/components/shared/clinical-notes-thread";
 import { PatientIdentityBar } from "@/components/shared/patient-identity-bar";
@@ -24,11 +23,13 @@ import { InpatientBillPanel } from "./inpatient-bill-panel";
 import { InpatientDischargePanel } from "./inpatient-discharge-panel";
 import { InpatientLaborChartPanel } from "./inpatient-labor-chart-panel";
 import { InpatientVitalsPanel } from "./inpatient-vitals-panel";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 type Tab = "overview" | "vitals" | "labor" | "notes" | "bill" | "discharge";
 
 /** Ward chart for one stay: the whole inpatient workflow in one place. */
 export function InpatientChart({ admissionId }: { admissionId: string }) {
+  useCalendarSystem();
   const admission = useAdmission(admissionId);
   const { data: user } = useCurrentUser();
   const role = user?.role;
@@ -74,7 +75,7 @@ export function InpatientChart({ admissionId }: { admissionId: string }) {
               {admissionStatusBadge(a.status)}
             </div>
             <Info label="Ward / bed" value={a.ward ? `${a.ward.name} / Bed ${a.bed?.code ?? "-"}` : "Waiting for bed"} />
-            <Info label="Admitted" value={a.admittedAt ? format(new Date(a.admittedAt), "dd MMM yyyy HH:mm") : "-"} />
+            <Info label="Admitted" value={a.admittedAt ? formatDate(new Date(a.admittedAt), "dd MMM yyyy HH:mm") : "-"} />
             <Info label="Length of stay" value={a.admittedAt ? `${a.lengthOfStayDays} day(s)` : "-"} />
             <Info label="Attending" value={`Dr. ${a.attendingDoctor.firstName} ${a.attendingDoctor.lastName}`} />
             <Info label="Daily bed rate" value={a.ward ? formatCents(a.ward.dailyRateCents) : "-"} />
@@ -165,7 +166,7 @@ function Overview({ admission: a }: { admission: AdmissionDetail }) {
         ) : null}
         <Info
           label="Ordered"
-          value={`${format(new Date(a.orderedAt), "dd MMM HH:mm")} · Dr. ${a.orderedBy.firstName} ${a.orderedBy.lastName}`}
+          value={`${formatDate(new Date(a.orderedAt), "dd MMM HH:mm")} · Dr. ${a.orderedBy.firstName} ${a.orderedBy.lastName}`}
         />
         {a.admittedBy ? (
           <Info label="Bed assigned by" value={`${a.admittedBy.firstName} ${a.admittedBy.lastName}`} />
@@ -182,7 +183,7 @@ function Overview({ admission: a }: { admission: AdmissionDetail }) {
         {o ? (
           <>
             <p className="text-xs text-muted">
-              {format(new Date(o.recordedAt), "dd MMM HH:mm")} · {o.recordedBy.firstName} {o.recordedBy.lastName}
+              {formatDate(new Date(o.recordedAt), "dd MMM HH:mm")} · {o.recordedBy.firstName} {o.recordedBy.lastName}
             </p>
             <div className="grid grid-cols-3 gap-2">
               <Vital label="Temp" value={o.temperatureC != null ? `${o.temperatureC}°C` : "-"} alert={Number(o.temperatureC) >= 38} />

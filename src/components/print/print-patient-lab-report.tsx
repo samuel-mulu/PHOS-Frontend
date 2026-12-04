@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
 import { FileText, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { OverlayPortal } from "@/components/shared/overlay-portal";
 import {
@@ -24,6 +24,8 @@ import { ageYears } from "@/lib/format/age";
 import { groupByPanel, panelLabel } from "@/lib/lab/panels";
 import { cn } from "@/lib/utils";
 import type { Patient } from "@/types/patient";
+import { formatDate, todayIso, useCalendarSystem } from "@/lib/format/date";
+import { dateToGcIso } from "@/lib/calendar";
 
 function escapeHtml(value: string) {
   return value
@@ -64,7 +66,7 @@ function orderSectionHtml(order: LabOrder, includeStats: boolean): string {
   const doctor = order.doctor
     ? `Dr. ${order.doctor.firstName} ${order.doctor.lastName}`
     : "-";
-  const when = format(new Date(order.createdAt), "dd MMM yyyy HH:mm");
+  const when = formatDate(new Date(order.createdAt), "dd MMM yyyy HH:mm");
 
   const tables = panels
     .map((group) => {
@@ -141,17 +143,18 @@ export function PrintPatientLabReport({
   variant?: "outline" | "default" | "secondary";
   size?: "sm" | "default";
 }) {
+  useCalendarSystem();
   const { facilityName } = useWorkspaceContext(null);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const debounced = useDebouncedValue(search, 350);
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
-  const [from, setFrom] = useState(() =>
-    new Date(new Date().setMonth(new Date().getMonth() - 3))
-      .toISOString()
-      .slice(0, 10),
-  );
-  const [to, setTo] = useState(() => new Date().toISOString().slice(0, 10));
+  const [from, setFrom] = useState(() => {
+    const d = new Date();
+    d.setMonth(d.getMonth() - 3);
+    return dateToGcIso(d);
+  });
+  const [to, setTo] = useState(() => todayIso());
   const [includeStats, setIncludeStats] = useState(true);
   const [selectedOrders, setSelectedOrders] = useState<Record<string, boolean>>(
     {},
@@ -199,8 +202,8 @@ export function PrintPatientLabReport({
     const clinic = facilityName || "Hiwet Clinic";
     const name = patientFullName(patient);
     const age = ageYears(patient.dateOfBirth);
-    const dateStr = format(new Date(), "dd MMMM yyyy");
-    const period = `${format(new Date(from), "dd/MM/yyyy")} - ${format(new Date(to), "dd/MM/yyyy")}`;
+    const dateStr = formatDate(new Date(), "dd MMMM yyyy");
+    const period = `${formatDate(new Date(from), "dd/MM/yyyy")} - ${formatDate(new Date(to), "dd/MM/yyyy")}`;
     const body = chosenOrders
       .map((o) => orderSectionHtml(o, includeStats))
       .join("");
@@ -386,18 +389,16 @@ export function PrintPatientLabReport({
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div>
                   <Label className="mb-1 block text-xs">From</Label>
-                  <Input
-                    type="date"
+                  <DateField
                     value={from}
-                    onChange={(e) => setFrom(e.target.value)}
+                    onChange={(value) => setFrom(value)}
                   />
                 </div>
                 <div>
                   <Label className="mb-1 block text-xs">To</Label>
-                  <Input
-                    type="date"
+                  <DateField
                     value={to}
-                    onChange={(e) => setTo(e.target.value)}
+                    onChange={(value) => setTo(value)}
                   />
                 </div>
               </div>
@@ -490,7 +491,7 @@ export function PrintPatientLabReport({
                               {o.orderNumber}
                             </span>
                             <span className="mt-0.5 block text-xs text-slate-500">
-                              {format(new Date(o.createdAt), "dd MMM yyyy")} ·{" "}
+                              {formatDate(new Date(o.createdAt), "dd MMM yyyy")} ·{" "}
                               {o.status.replaceAll("_", " ")} ·{" "}
                               {o.items.length} test
                               {o.items.length === 1 ? "" : "s"}

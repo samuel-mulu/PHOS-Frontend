@@ -1,9 +1,9 @@
-import { format } from "date-fns";
 import type { ExpenseReport } from "@/features/expenses/report";
 import type { OtherIncomeReport } from "@/features/other-income/report";
 import { formatCents } from "@/lib/format/money";
 import { paymentMethodLabel } from "@/lib/format/payment-method";
 import { HIWET_BRAND } from "@/lib/print/hiwet-brand";
+import { formatDate } from "@/lib/format/date";
 
 function escapeHtml(value: string) {
   return value
@@ -51,7 +51,7 @@ export function buildExpensesReportHtml(input: {
       const recorded = `${row.recordedBy.firstName} ${row.recordedBy.lastName}`;
       const note = [row.vendor, row.description].filter(Boolean).join(" · ");
       return `<tr>
-        <td class="nowrap">${escapeHtml(format(new Date(`${row.expenseDate}T12:00:00`), "dd MMM yyyy"))}</td>
+        <td class="nowrap">${escapeHtml(formatDate(new Date(`${row.expenseDate}T12:00:00`), "dd MMM yyyy"))}</td>
         <td>${escapeHtml(row.expenseNumber)}</td>
         <td>${escapeHtml(row.category.name)}</td>
         <td>${escapeHtml(paymentMethodLabel(row.method))}</td>
@@ -76,7 +76,7 @@ export function buildExpensesReportHtml(input: {
       const recorded = `${row.recordedBy.firstName} ${row.recordedBy.lastName}`;
       const note = [row.payer, row.notes].filter(Boolean).join(" · ");
       return `<tr>
-        <td class="nowrap">${escapeHtml(format(new Date(`${row.incomeDate}T12:00:00`), "dd MMM yyyy"))}</td>
+        <td class="nowrap">${escapeHtml(formatDate(new Date(`${row.incomeDate}T12:00:00`), "dd MMM yyyy"))}</td>
         <td>${escapeHtml(row.incomeNumber)}</td>
         <td>${escapeHtml(row.source.name)}</td>
         <td>${escapeHtml(paymentMethodLabel(row.method))}</td>
@@ -192,7 +192,7 @@ export function buildExpensesReportHtml(input: {
     <div>
       <h1>${escapeHtml(HIWET_BRAND.titleBilingual)}</h1>
       <p class="sub"><strong>${escapeHtml(title)}</strong> · ${escapeHtml(fromLabel)} – ${escapeHtml(toLabel)}</p>
-      <p class="sub">Generated ${escapeHtml(format(new Date(), "dd MMM yyyy HH:mm"))}</p>
+      <p class="sub">Generated ${escapeHtml(formatDate(new Date(), "dd MMM yyyy HH:mm"))}</p>
     </div>
   </header>
 

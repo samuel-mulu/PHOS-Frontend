@@ -1,10 +1,10 @@
-import { format } from "date-fns";
 import {
   receivablePatientName,
   type ReceivablesReport,
 } from "@/features/payments/receivables";
 import { formatCents } from "@/lib/format/money";
 import { HIWET_BRAND } from "@/lib/print/hiwet-brand";
+import { formatDate } from "@/lib/format/date";
 
 function escapeHtml(value: string) {
   return value
@@ -39,7 +39,7 @@ export function buildReceivablesReportHtml(input: {
         ? `${r.deferredBy.firstName} ${r.deferredBy.lastName}`
         : "";
       return `<tr>
-        <td class="nowrap">${escapeHtml(format(new Date(r.issuedAt), "dd MMM yyyy"))}</td>
+        <td class="nowrap">${escapeHtml(formatDate(new Date(r.issuedAt), "dd MMM yyyy"))}</td>
         <td class="num">${r.ageDays}</td>
         <td>${escapeHtml(r.invoiceNumber)}</td>
         <td>${escapeHtml(r.patient.patientNumber)}</td>
@@ -86,7 +86,7 @@ export function buildReceivablesReportHtml(input: {
     ${logoHtml}
     <div>
       <h1>${escapeHtml(HIWET_BRAND.titleBilingual)}</h1>
-      <p class="sub"><strong>${escapeHtml(title)}</strong> · owed as of ${escapeHtml(format(new Date(report.asOf), "dd MMM yyyy HH:mm"))}</p>
+      <p class="sub"><strong>${escapeHtml(title)}</strong> · owed as of ${escapeHtml(formatDate(new Date(report.asOf), "dd MMM yyyy HH:mm"))}</p>
       <p class="sub">Period activity: ${escapeHtml(fromLabel)} – ${escapeHtml(toLabel)}</p>
     </div>
   </header>

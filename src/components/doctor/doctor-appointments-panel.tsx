@@ -14,11 +14,13 @@ import { EmptyState, LoadingBlock } from "@/components/shared/state-blocks";
 import { useAppointments } from "@/features/appointments/hooks";
 import { AppointmentStatus } from "@/types/appointment";
 import { cn } from "@/lib/utils";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 type ApptFilter = "today" | "upcoming" | "all";
 
 /** Doctor view of the same appointment list as front desk (read-only). */
 export function DoctorAppointmentsPanel() {
+  useCalendarSystem();
   const [filter, setFilter] = useState<ApptFilter>("today");
   const today = useMemo(() => new Date(), []);
 
@@ -104,7 +106,7 @@ export function DoctorAppointmentsPanel() {
                 <DataTableCell>
                   {filter === "today"
                     ? format(new Date(a.scheduledAt), "HH:mm")
-                    : format(new Date(a.scheduledAt), "dd MMM yyyy HH:mm")}
+                    : formatDate(new Date(a.scheduledAt), "dd MMM yyyy HH:mm")}
                 </DataTableCell>
                 <DataTableCell>
                   {a.patient.firstName} {a.patient.lastName}

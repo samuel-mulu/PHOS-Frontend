@@ -1,7 +1,7 @@
-import { format } from "date-fns";
 import { HIWET_BRAND } from "@/lib/print/hiwet-brand";
 import type { ReferralSheetFormValues } from "@/features/consultations/referral-sheet";
 import type { Patient } from "@/types/patient";
+import { formatDate } from "@/lib/format/date";
 
 function escapeHtml(value: string) {
   return value
@@ -22,7 +22,7 @@ function displayDate(iso?: string) {
   if (!iso?.trim()) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.trim();
-  return format(d, "dd MMMM yyyy");
+  return formatDate(d, "dd MMMM yyyy");
 }
 
 function inlineField(label: string, value: string, width = "28%") {

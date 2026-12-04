@@ -3,29 +3,43 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { OverlayPortal } from "@/components/shared/overlay-portal";
 import { LoadingBlock } from "@/components/shared/state-blocks";
 import { fetchHmisReport } from "@/features/reports/hmis";
 import { loadClinicLogoDataUrl } from "@/lib/print/hiwet-brand";
+import {
+  todayIso,
+  toApiDayEnd,
+  toApiDayStart,
+  useCalendarSystem,
+} from "@/lib/format/date";
+import { monthRangeIso } from "@/lib/calendar";
 import { buildHmisReportHtml, openPrintWindow } from "@/lib/print/hmis-report-html";
 
 /** Ministry laboratory activity, printed with the clinic header, sidebar, and footer. */
 export function PrintFullLabActivity() {
   const [open, setOpen] = useState(false);
   const [printing, setPrinting] = useState(false);
-  const [from, setFrom] = useState(() =>
-    new Date(new Date().setDate(1)).toISOString().slice(0, 10),
-  );
-  const [to, setTo] = useState(() => new Date().toISOString().slice(0, 10));
+  const calendar = useCalendarSystem();
+  // Month-to-date in the header calendar (Ethiopian month start in E.C. mode).
+  const [from, setFrom] = useState(() => monthRangeIso(new Date(), calendar).from);
+  const [to, setTo] = useState(() => todayIso());
+  const [rangeCalendar, setRangeCalendar] = useState(calendar);
+  if (rangeCalendar !== calendar) {
+    setRangeCalendar(calendar);
+    if (from === monthRangeIso(new Date(), rangeCalendar).from) {
+      setFrom(monthRangeIso(new Date(), calendar).from);
+    }
+  }
 
   const query = useQuery({
     queryKey: ["reports", "hmis", "lab-print", from, to],
     queryFn: () =>
       fetchHmisReport(
-        new Date(from).toISOString(),
-        new Date(`${to}T23:59:59`).toISOString(),
+        toApiDayStart(from),
+        toApiDayEnd(to),
       ),
     enabled: open && Boolean(from && to),
   });
@@ -75,11 +89,11 @@ export function PrintFullLabActivity() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div>
                   <Label className="mb-1 block text-xs">From</Label>
-                  <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                  <DateField value={from} onChange={(value) => setFrom(value)} />
                 </div>
                 <div>
                   <Label className="mb-1 block text-xs">To</Label>
-                  <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                  <DateField value={to} onChange={(value) => setTo(value)} />
                 </div>
               </div>
               {query.isLoading ? (

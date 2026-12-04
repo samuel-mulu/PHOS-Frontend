@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClinicalNotesThread } from "@/components/shared/clinical-notes-thread";
@@ -35,6 +34,7 @@ import { DateSortToggle } from "@/components/shared/date-sort-toggle";
 import { PrintPatientLabReport } from "@/components/print/print-patient-lab-report";
 import { LabPaper, labItemsToPaperLines } from "@/components/laboratory/lab-paper";
 import { groupByPanel, uniquePanelLabels } from "@/lib/lab/panels";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 const WAITING_STATUSES: LabOrderStatus[] = [
   LabOrderStatus.ORDERED,
@@ -68,7 +68,7 @@ function ReadyResultCard({
             {order.orderNumber}
           </p>
           <p className="text-xs text-muted">
-            Ready {format(new Date(order.createdAt), "dd MMM HH:mm")} ·{" "}
+            Ready {formatDate(new Date(order.createdAt), "dd MMM HH:mm")} ·{" "}
             {order.priority}
           </p>
         </div>
@@ -178,7 +178,7 @@ function WaitingOrderCard({
           </p>
           <p className="text-xs text-muted">
             {uniquePanelLabels(order.items.map((i) => i.labTest))} · Sent{" "}
-            {format(new Date(order.createdAt), "dd MMM HH:mm")}
+            {formatDate(new Date(order.createdAt), "dd MMM HH:mm")}
           </p>
           <p className="mt-0.5 text-xs text-amber-900">{statusHint}</p>
           {awaitingPayment ? (
@@ -221,6 +221,7 @@ export function DoctorLabOrdersPanel({
   onNeedDraft: () => void;
   onSentToLab: () => void;
 }) {
+  useCalendarSystem();
   const tests = useLabTests();
   const labs = useLabOrders();
   const patientLabs = usePatientLabOrders(patientId);

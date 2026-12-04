@@ -7,6 +7,7 @@ import { ChevronLeft, LogOut, PanelLeft, PanelLeftClose } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { AppearanceControls } from "@/components/layout/appearance-controls";
+import { CalendarToggle } from "@/components/layout/calendar-toggle";
 import { APP_NAME } from "@/lib/constants";
 import { useLogout } from "@/features/auth/hooks";
 import { chartWorkspaceReturn } from "@/lib/layout/workstation-layout";
@@ -74,6 +75,7 @@ export function AppTopBar() {
       ) : null}
 
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+        <CalendarToggle />
         <AppearanceControls />
         <NotificationBell />
         <Button

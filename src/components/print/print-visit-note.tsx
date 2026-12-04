@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { EncounterDetail } from "@/features/encounters/api";
@@ -17,6 +16,7 @@ import {
   type VisitNoteEncounterSource,
   type VisitNoteSection,
 } from "@/lib/print/visit-note-html";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 export type { VisitNoteSection };
 
@@ -74,7 +74,7 @@ function printSourceForVisit(
 function visitOptionLabel(enc: PatientChartEncounter, isCurrent: boolean) {
   const vn =
     enc.visitNumber != null ? `Visit ${enc.visitNumber}` : "Visit";
-  const date = format(new Date(enc.startedAt), "dd MMM yyyy");
+  const date = formatDate(new Date(enc.startedAt), "dd MMM yyyy");
   const current = isCurrent ? " · this encounter" : "";
   return `${vn} · ${date}${current}`;
 }
@@ -84,6 +84,7 @@ export function PrintVisitNote({
 }: {
   encounter: EncounterDetail;
 }) {
+  useCalendarSystem();
   const patient = encounter.patient;
   const [open, setOpen] = useState(false);
   const [selectedEncounterId, setSelectedEncounterId] = useState(encounter.id);

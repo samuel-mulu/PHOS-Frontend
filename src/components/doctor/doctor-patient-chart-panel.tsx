@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { LoadingBlock } from "@/components/shared/state-blocks";
 import {
@@ -29,6 +28,7 @@ import { PrintHistoryVisitNotesDialog } from "@/components/print/print-history-v
 import { isUltrasoundDescription } from "@/lib/clinical/ultrasound";
 import { PregnancyDatingBanner } from "@/components/maternal/pregnancy-dating-banner";
 import { assessPregnancy, formatPregnancyDate } from "@/lib/maternal/pregnancy-dating";
+import { formatDate, formatDateOnly, useCalendarSystem } from "@/lib/format/date";
 
 type HistoryTab =
   | "visits"
@@ -75,7 +75,7 @@ function doctorName(
 }
 
 function formatFullDate(value: string) {
-  return format(new Date(value), "dd MMM yyyy · HH:mm");
+  return formatDate(new Date(value), "dd MMM yyyy · HH:mm");
 }
 
 export function DoctorPatientChartPanel({
@@ -92,6 +92,7 @@ export function DoctorPatientChartPanel({
   /** When true, only render a small trigger + drawer (for header use). */
   compact?: boolean;
 }) {
+  useCalendarSystem();
   const chart = usePatientChart(patientId);
   const [internalOpen, setInternalOpen] = useState(false);
   const open = openProp ?? internalOpen;
@@ -494,7 +495,7 @@ function ClinicalNotesHistoryView({
           >
             <SectionLabel>
               {enc
-                ? `Visit ${enc.visitNumber ?? "—"} · ${enc.encounterNumber} · ${format(new Date(enc.startedAt), "dd MMM yyyy")}`
+                ? `Visit ${enc.visitNumber ?? "—"} · ${enc.encounterNumber} · ${formatDate(new Date(enc.startedAt), "dd MMM yyyy")}`
                 : "Visit notes"}
             </SectionLabel>
             <div className="mt-2 space-y-2">
@@ -523,7 +524,7 @@ function ClinicalNotesHistoryView({
                     <p className="font-semibold">
                       {fromLab ? "Lab" : "Doctor"}
                       {name ? ` · ${name}` : ""} · {kind} ·{" "}
-                      {format(new Date(m.createdAt), "dd MMM HH:mm")}
+                      {formatDate(new Date(m.createdAt), "dd MMM HH:mm")}
                       {m.labOrder?.orderNumber
                         ? ` · ${m.labOrder.orderNumber}`
                         : ""}
@@ -573,7 +574,7 @@ function MaternalHistoryView({ chart }: { chart: PatientChart }) {
               {oh.lmpStatus === "UNKNOWN"
                 ? "Unknown"
                 : oh.lmp
-                  ? format(new Date(oh.lmp), "dd MMM yyyy")
+                  ? formatDateOnly(oh.lmp, "dd MMM yyyy")
                   : "—"}
             </li>
             <li>
@@ -607,7 +608,7 @@ function MaternalHistoryView({ chart }: { chart: PatientChart }) {
             <p className="font-semibold text-foreground">
               ANC visit {v.visitNumber}
               {v.visitDate
-                ? ` · ${format(new Date(v.visitDate), "dd MMM yyyy")}`
+                ? ` · ${formatDateOnly(v.visitDate, "dd MMM yyyy")}`
                 : ""}
             </p>
             <ul className="mt-2 grid gap-1 text-xs text-foreground sm:grid-cols-2">
@@ -671,7 +672,7 @@ function FamilyPlanningHistoryView({ chart }: { chart: PatientChart }) {
             <li>
               Procedure:{" "}
               {r.procedureDate
-                ? format(new Date(r.procedureDate), "dd MMM yyyy")
+                ? formatDateOnly(r.procedureDate, "dd MMM yyyy")
                 : "—"}
             </li>
           </ul>

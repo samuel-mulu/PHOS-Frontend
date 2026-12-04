@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Consultation } from "@/features/consultations/api";
@@ -22,6 +23,7 @@ import { ageYears } from "@/lib/format/age";
 import { loadClinicLogoDataUrl } from "@/lib/print/hiwet-brand";
 import { buildObstetricUsReportHtml } from "@/lib/print/obstetric-us-report-html";
 import { toast } from "sonner";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 function doctorLabelFromPerson(
   person?: { firstName: string; lastName: string } | null,
@@ -47,7 +49,7 @@ function presentationLabel(value?: string | null) {
 function visitOptionLabel(enc: PatientChartEncounter, isCurrent: boolean) {
   const vn =
     enc.visitNumber != null ? `Visit ${enc.visitNumber}` : "Visit";
-  const date = format(new Date(enc.startedAt), "dd MMM yyyy");
+  const date = formatDate(new Date(enc.startedAt), "dd MMM yyyy");
   const current = isCurrent ? " · this encounter" : "";
   return `${vn} · ${date}${current}`;
 }
@@ -130,6 +132,7 @@ export function PrintObstetricUsReport({
   saving?: boolean;
   locked?: boolean;
 }) {
+  useCalendarSystem();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [selectedEncounterId, setSelectedEncounterId] = useState(encounter.id);
@@ -473,12 +476,11 @@ export function PrintObstetricUsReport({
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="us-date">Date</Label>
-                      <Input
+                      <DateField
                         id="us-date"
-                        type="date"
                         disabled={!canEdit}
                         value={sheet.date}
-                        onChange={(e) => patch("date", e.target.value)}
+                        onChange={(value) => patch("date", value)}
                       />
                     </div>
                   </div>

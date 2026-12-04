@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { format } from "date-fns";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +34,7 @@ import {
   type AlertPriority,
 } from "@/lib/notifications/priority";
 import { cn } from "@/lib/utils";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 const PRIORITY_STYLES: Record<AlertPriority, string> = {
   CRITICAL: "bg-red-100 text-red-900",
@@ -43,6 +43,7 @@ const PRIORITY_STYLES: Record<AlertPriority, string> = {
 };
 
 export function NotificationCenter() {
+  useCalendarSystem();
   const [filterUnread, setFilterUnread] = useState(false);
   const [priority, setPriority] = useState<AlertPriority | "ALL">("ALL");
   const query = useNotifications(
@@ -153,7 +154,7 @@ export function NotificationCenter() {
                     className={cn(unread && "bg-teal-50/50")}
                   >
                     <DataTableCell className="whitespace-nowrap text-xs text-muted">
-                      {format(new Date(n.createdAt), "MMM d, HH:mm")}
+                      {formatDate(new Date(n.createdAt), "MMM d, HH:mm")}
                     </DataTableCell>
                     <DataTableCell className="text-xs">
                       <span

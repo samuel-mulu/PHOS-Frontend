@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { format } from "date-fns";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +33,7 @@ import { PrintPatientLabReport } from "@/components/print/print-patient-lab-repo
 import type { LabOrder } from "@/features/laboratory/api";
 import type { QueueEntry } from "@/features/queues/api";
 import { uniquePanelLabels } from "@/lib/lab/panels";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 type LabTab = "new" | "results" | "send" | "done";
 
@@ -63,6 +63,7 @@ function actionLabel(status: string): string {
 }
 
 export function LabDashboard() {
+  useCalendarSystem();
   const [tab, setTab] = useState<LabTab>("new");
   const { direction, setDirection } = useDateSort("latest");
   const orders = useLabOrders();
@@ -345,7 +346,7 @@ function OrdersTable({
               <DataTableCell>
                 <p className="font-medium">{o.orderNumber}</p>
                 <p className="text-xs text-muted">
-                  {format(new Date(o.createdAt), "dd MMM HH:mm")}
+                  {formatDate(new Date(o.createdAt), "dd MMM HH:mm")}
                   {o.doctor
                     ? ` · Dr. ${o.doctor.firstName} ${o.doctor.lastName}`
                     : ""}

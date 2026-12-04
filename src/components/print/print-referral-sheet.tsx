@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Consultation } from "@/features/consultations/api";
@@ -178,20 +179,18 @@ export function PrintReferralSheet({
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="referral-date">Referral date</Label>
-                  <Input
+                  <DateField
                     id="referral-date"
-                    type="date"
                     value={sheet.referralDate ?? ""}
-                    onChange={(e) => patch("referralDate", e.target.value)}
+                    onChange={(value) => patch("referralDate", value)}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="referred-date">Referred by (signature) date</Label>
-                  <Input
+                  <DateField
                     id="referred-date"
-                    type="date"
                     value={sheet.referredDate ?? ""}
-                    onChange={(e) => patch("referredDate", e.target.value)}
+                    onChange={(value) => patch("referredDate", value)}
                   />
                 </div>
               </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { format } from "date-fns";
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,8 +16,10 @@ import { QueueBoard } from "@/components/queues/queue-board";
 import { ExpandablePanel } from "@/components/shared/table-layout";
 import { usePrescriptions } from "@/features/prescriptions/hooks";
 import { QueueStation } from "@/types/encounter";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 export function PharmacyDashboard() {
+  useCalendarSystem();
   const active = usePrescriptions("ACTIVE");
   const partial = usePrescriptions("PARTIAL");
 
@@ -87,7 +88,7 @@ export function PharmacyDashboard() {
                   </DataTableCell>
                   <DataTableCell>{rx.status}</DataTableCell>
                   <DataTableCell className="text-xs">
-                    {format(new Date(rx.createdAt), "dd MMM HH:mm")}
+                    {formatDate(new Date(rx.createdAt), "dd MMM HH:mm")}
                   </DataTableCell>
                   <DataTableCell stickyRight>
                     <Link href={`/pharmacy/prescriptions/${rx.id}`}>

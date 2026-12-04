@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,8 +16,10 @@ import {
   priorityLabel,
 } from "@/lib/notifications/priority";
 import { cn } from "@/lib/utils";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 export function NotificationBell() {
+  useCalendarSystem();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -123,7 +124,7 @@ export function NotificationBell() {
                           {priorityLabel(pri)}
                         </span>
                         <span className="text-3xs text-muted">
-                          {format(new Date(n.createdAt), "MMM d, HH:mm")}
+                          {formatDate(new Date(n.createdAt), "MMM d, HH:mm")}
                         </span>
                       </span>
                       <span className="text-sm font-medium text-foreground">

@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import {
   ADJUSTMENT_TYPE_LABEL,
   type PaymentReport,
@@ -6,6 +5,7 @@ import {
 import { formatCents } from "@/lib/format/money";
 import { paymentMethodLabel } from "@/lib/format/payment-method";
 import { HIWET_BRAND } from "@/lib/print/hiwet-brand";
+import { formatDate } from "@/lib/format/date";
 
 function escapeHtml(value: string) {
   return value
@@ -56,7 +56,7 @@ export function buildPaymentsReportHtml(input: {
     .map((row) => {
       const recorded = `${row.recordedBy.firstName} ${row.recordedBy.lastName}`;
       return `<tr>
-        <td class="nowrap">${escapeHtml(format(new Date(row.createdAt), "dd MMM yyyy HH:mm"))}</td>
+        <td class="nowrap">${escapeHtml(formatDate(new Date(row.createdAt), "dd MMM yyyy HH:mm"))}</td>
         <td>${escapeHtml(row.paymentNumber)}</td>
         <td>${escapeHtml(row.invoice.invoiceNumber)}</td>
         <td>${escapeHtml(row.patient.patientNumber)}</td>
@@ -78,7 +78,7 @@ export function buildPaymentsReportHtml(input: {
         ? ` (requested by Dr ${a.requestedBy.firstName} ${a.requestedBy.lastName})`
         : "";
       return `<tr>
-        <td class="nowrap">${escapeHtml(format(new Date(a.createdAt), "dd MMM yyyy HH:mm"))}</td>
+        <td class="nowrap">${escapeHtml(formatDate(new Date(a.createdAt), "dd MMM yyyy HH:mm"))}</td>
         <td>${escapeHtml(ADJUSTMENT_TYPE_LABEL[a.type])}</td>
         <td>${escapeHtml(a.invoice.invoiceNumber)}</td>
         <td>${escapeHtml(patientName(a))}</td>
@@ -164,7 +164,7 @@ export function buildPaymentsReportHtml(input: {
     <div>
       <h1>${escapeHtml(HIWET_BRAND.titleBilingual)}</h1>
       <p class="sub"><strong>${escapeHtml(title)}</strong> · ${escapeHtml(fromLabel)} – ${escapeHtml(toLabel)}</p>
-      <p class="sub">Generated ${escapeHtml(format(new Date(), "dd MMM yyyy HH:mm"))}</p>
+      <p class="sub">Generated ${escapeHtml(formatDate(new Date(), "dd MMM yyyy HH:mm"))}</p>
     </div>
   </header>
 

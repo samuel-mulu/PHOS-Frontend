@@ -45,6 +45,7 @@ import { DateSortToggle } from "@/components/shared/date-sort-toggle";
 import { ExpandablePanel } from "@/components/shared/table-layout";
 import { HmisClinicNav } from "@/components/reports/hmis-clinic-nav";
 import { DoctorAppointmentsPanel } from "@/components/doctor/doctor-appointments-panel";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 type DoctorTab =
   | "waiting"
@@ -164,6 +165,7 @@ function SummaryCard({
 }
 
 export function DoctorQueueWorkspace() {
+  useCalendarSystem();
   const [tab, setTab] = useState<DoctorTab>("waiting");
   const { direction, setDirection } = useDateSort("latest");
   const queue = useQueue(QueueStation.DOCTOR, 8_000);
@@ -547,7 +549,7 @@ export function DoctorQueueWorkspace() {
           ) : (
             <div className="space-y-3">
               <p className="text-xs text-muted">
-                {format(new Date(), "EEEE, dd MMM yyyy")} ·{" "}
+                {formatDate(new Date(), "EEEE, dd MMM yyyy")} ·{" "}
                 {recentlyCompleted.length} completed visit
                 {recentlyCompleted.length === 1 ? "" : "s"}
               </p>

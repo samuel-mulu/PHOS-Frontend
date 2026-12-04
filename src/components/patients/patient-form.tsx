@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormDateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import {
@@ -70,6 +71,7 @@ export function PatientForm({
 
   const {
     register,
+    control,
     handleSubmit,
     watch,
     setValue,
@@ -195,7 +197,7 @@ export function PatientForm({
               {...register("age")}
             />
           ) : (
-            <Input id="dateOfBirth" type="date" {...register("dateOfBirth")} />
+            <FormDateField id="dateOfBirth" control={control} name="dateOfBirth" />
           )}
           {birthInputMode === "age" && errors.age?.message ? (
             <p className="mt-1 text-sm text-red-600">{errors.age.message}</p>

@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { format } from "date-fns";
 import { BedDouble, History, Search, Wrench, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +48,7 @@ import { cn } from "@/lib/utils";
 import type { Admission, Bed, Ward } from "@/types/inpatient";
 import { AssignBedDialog, patientFullName } from "./assign-bed-dialog";
 import { InpatientDialog, SELECT_CLASS } from "./inpatient-dialog";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ACTIVE = "PENDING_BED,ADMITTED,DISCHARGE_PENDING";
@@ -80,7 +80,7 @@ function daysSince(iso: string | null) {
   return Math.max(1, Math.ceil((Date.now() - new Date(iso).getTime()) / DAY_MS));
 }
 
-const when = (iso: string | null) => (iso ? format(new Date(iso), "dd MMM HH:mm") : "-");
+const when = (iso: string | null) => (iso ? formatDate(new Date(iso), "dd MMM HH:mm") : "-");
 const byCode = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
 
 /** Filters live in the URL so links (KPI tiles, bed history) open the right view. */
@@ -106,6 +106,7 @@ function useBoardFilters() {
 
 /** Inpatient workspace: patient list and bed list, both filterable tables. */
 export function BedBoard() {
+  useCalendarSystem();
   const { data: user } = useCurrentUser();
   const role = user?.role;
   const f = useBoardFilters();

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { OverlayPortal } from "@/components/shared/overlay-portal";
 import { useEncounter } from "@/features/encounters/hooks";
@@ -11,6 +10,7 @@ import { ageYears } from "@/lib/format/age";
 import { cn } from "@/lib/utils";
 import { groupByPanel, panelLabel } from "@/lib/lab/panels";
 import { LabOrderStatus } from "@/types/lab";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 function escapeHtml(value: string) {
   return value
@@ -62,6 +62,7 @@ const PRINTABLE = new Set<string>([
 ]);
 
 export function PrintLabReport({ order }: { order: LabOrder }) {
+  useCalendarSystem();
   const { facilityName } = useWorkspaceContext(null);
   const [open, setOpen] = useState(false);
   const [includeVitals, setIncludeVitals] = useState(true);
@@ -108,7 +109,7 @@ export function PrintLabReport({ order }: { order: LabOrder }) {
       .join(" ");
     const age = ageYears(patient.dateOfBirth);
     const clinic = facilityName || "Hiwet Clinic";
-    const dateStr = format(new Date(), "dd MMMM yyyy");
+    const dateStr = formatDate(new Date(), "dd MMMM yyyy");
     const doctor = order.doctor
       ? `Dr. ${order.doctor.firstName} ${order.doctor.lastName}`
       : "";

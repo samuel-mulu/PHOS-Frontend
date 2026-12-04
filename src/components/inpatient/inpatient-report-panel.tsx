@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { endOfMonth, format, startOfMonth } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import {
   DataTable,
@@ -30,12 +29,17 @@ import {
   type InpatientReport,
 } from "@/types/inpatient";
 import { patientFullName } from "./assign-bed-dialog";
+import {
+  formatDate,
+  todayIso,
+  toApiDayEnd as toApiTo,
+  toApiDayStart as toApiFrom,
+  useCalendarSystem,
+} from "@/lib/format/date";
+import { monthRangeIso } from "@/lib/calendar";
 
-const iso = (d: Date) => format(d, "yyyy-MM-dd");
-const toApiFrom = (date: string) => new Date(`${date}T00:00:00`).toISOString();
-const toApiTo = (date: string) => new Date(`${date}T23:59:59.999`).toISOString();
-const dateLabel = (date: string) => format(new Date(`${date}T12:00:00`), "dd MMM yyyy");
-const fmt = (d: string | null) => (d ? format(new Date(d), "dd MMM HH:mm") : "-");
+const dateLabel = (date: string) => formatDate(new Date(`${date}T12:00:00`), "dd MMM yyyy");
+const fmt = (d: string | null) => (d ? formatDate(new Date(d), "dd MMM HH:mm") : "-");
 
 const TYPE_LABEL: Record<string, string> = {
   BED: "Bed days",
@@ -134,9 +138,20 @@ async function printReport(r: InpatientReport, from: string, to: string) {
 
 /** Admissions, occupancy and inpatient money for a period. */
 export function InpatientReportPanel() {
-  const now = new Date();
-  const [from, setFrom] = useState(iso(startOfMonth(now)));
-  const [to, setTo] = useState(iso(endOfMonth(now)));
+  const calendar = useCalendarSystem();
+  const [from, setFrom] = useState(() => monthRangeIso(new Date(), calendar).from);
+  const [to, setTo] = useState(() => monthRangeIso(new Date(), calendar).to);
+  // Re-snap the default month when the header calendar flips (unless the user changed the range).
+  const [rangeCalendar, setRangeCalendar] = useState(calendar);
+  if (rangeCalendar !== calendar) {
+    setRangeCalendar(calendar);
+    const prev = monthRangeIso(new Date(), rangeCalendar);
+    if (from === prev.from && to === prev.to) {
+      const r = monthRangeIso(new Date(), calendar);
+      setFrom(r.from);
+      setTo(r.to);
+    }
+  }
   const report = useInpatientReport(toApiFrom(from), toApiTo(to), Boolean(from && to));
   const r = report.data;
 
@@ -145,13 +160,13 @@ export function InpatientReportPanel() {
       <div className="flex flex-wrap items-end gap-3">
         <div>
           <Label htmlFor="ip-from" className="text-xs">From</Label>
-          <Input id="ip-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <DateField id="ip-from" value={from} onChange={(value) => setFrom(value)} />
         </div>
         <div>
           <Label htmlFor="ip-to" className="text-xs">To</Label>
-          <Input id="ip-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <DateField id="ip-to" value={to} onChange={(value) => setTo(value)} />
         </div>
-        <Button variant="outline" size="sm" onClick={() => { setFrom(iso(now)); setTo(iso(now)); }}>
+        <Button variant="outline" size="sm" onClick={() => { const d = todayIso(); setFrom(d); setTo(d); }}>
           Today
         </Button>
         <div className="ml-auto flex gap-2">

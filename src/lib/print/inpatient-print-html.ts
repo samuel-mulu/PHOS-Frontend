@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import { formatAge } from "@/lib/format/age";
 import { formatCents } from "@/lib/format/money";
 import { paymentMethodLabel } from "@/lib/format/payment-method";
@@ -12,6 +11,7 @@ import {
   type AdmissionDetail,
   type InpatientBill,
 } from "@/types/inpatient";
+import { formatDate } from "@/lib/format/date";
 
 function escapeHtml(value: string) {
   return value
@@ -22,7 +22,7 @@ function escapeHtml(value: string) {
 }
 
 const when = (iso: string | null | undefined) =>
-  iso ? format(new Date(iso), "dd MMM yyyy HH:mm") : "";
+  iso ? formatDate(new Date(iso), "dd MMM yyyy HH:mm") : "";
 const money = (cents: number) => escapeHtml(formatCents(cents));
 const person = (u: { firstName: string; lastName: string } | null | undefined) =>
   u ? `${u.firstName} ${u.lastName}` : "";
@@ -89,7 +89,7 @@ export function buildDischargeSummaryHtml(input: {
     <div class="ip-sign">
       <div>Discharging doctor: Dr. ${escapeHtml(person(a.dischargeOrderedBy ?? a.attendingDoctor))}</div>
       <div>Signature &amp; stamp</div>
-      <div>Date: ${escapeHtml(when(a.dischargeOrderedAt ?? a.dischargedAt) || format(new Date(), "dd MMM yyyy"))}</div>
+      <div>Date: ${escapeHtml(when(a.dischargeOrderedAt ?? a.dischargedAt) || formatDate(new Date(), "dd MMM yyyy"))}</div>
     </div>`;
   return wrapHiwetPrintDocument({
     title: `Discharge summary ${a.admissionNumber}`,
@@ -138,7 +138,7 @@ export function buildInpatientBillHtml(input: {
     <h2 class="ip-title">INPATIENT BILL ${a.status === "DISCHARGED" ? "(FINAL)" : "(INTERIM)"}</h2>
     ${patientHeader(a)}
     ${printInlineField("Invoice", inv?.invoiceNumber ?? "-")}
-    ${printInlineField("Printed", format(new Date(), "dd MMM yyyy HH:mm"))}
+    ${printInlineField("Printed", formatDate(new Date(), "dd MMM yyyy HH:mm"))}
     <table class="ip-table">
       <thead><tr><th class="num">#</th><th>Description</th><th>Type</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>
       <tbody>${items || '<tr><td colspan="6">No charges yet</td></tr>'}</tbody>

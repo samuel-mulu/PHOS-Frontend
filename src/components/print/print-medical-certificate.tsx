@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Consultation } from "@/features/consultations/api";
@@ -148,11 +149,10 @@ export function PrintMedicalCertificate({
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="mc-date">Date</Label>
-                  <Input
+                  <DateField
                     id="mc-date"
-                    type="date"
                     value={sheet.date}
-                    onChange={(e) => patch("date", e.target.value)}
+                    onChange={(value) => patch("date", value)}
                   />
                 </div>
               </div>
@@ -167,20 +167,18 @@ export function PrintMedicalCertificate({
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="mc-admitted">Admitted on</Label>
-                  <Input
+                  <DateField
                     id="mc-admitted"
-                    type="date"
                     value={sheet.admittedOn}
-                    onChange={(e) => patch("admittedOn", e.target.value)}
+                    onChange={(value) => patch("admittedOn", value)}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="mc-discharged">Discharged on</Label>
-                  <Input
+                  <DateField
                     id="mc-discharged"
-                    type="date"
                     value={sheet.dischargedOn}
-                    onChange={(e) => patch("dischargedOn", e.target.value)}
+                    onChange={(value) => patch("dischargedOn", value)}
                   />
                 </div>
               </div>

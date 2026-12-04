@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PatientIdentityBar } from "@/components/shared/patient-identity-bar";
@@ -27,6 +26,7 @@ import { LabPaper, labItemsToPaperLines } from "@/components/laboratory/lab-pape
 import { uniquePanelLabels } from "@/lib/lab/panels";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { formatDate, useCalendarSystem } from "@/lib/format/date";
 
 type Draft = { value: string; flag: string; notes: string };
 
@@ -64,7 +64,7 @@ function PreviousPatientLabs({
                 {order.orderNumber}
               </p>
               <span className="text-xs text-muted">
-                {format(new Date(order.createdAt), "dd MMM yyyy HH:mm")}
+                {formatDate(new Date(order.createdAt), "dd MMM yyyy HH:mm")}
               </span>
             </div>
             <div className="mt-2">
@@ -108,6 +108,7 @@ function stepIndex(status: string): number {
 }
 
 export function LabOrderDetail({ orderId }: { orderId: string }) {
+  useCalendarSystem();
   const router = useRouter();
   const { data: user } = useCurrentUser();
   const order = useLabOrder(orderId);
@@ -364,7 +365,7 @@ export function LabOrderDetail({ orderId }: { orderId: string }) {
           <span className="text-muted">· {o.priority}</span>
         </div>
         <p className="mt-1 text-muted">
-          Ordered {format(new Date(o.createdAt), "dd MMM yyyy HH:mm")}
+          Ordered {formatDate(new Date(o.createdAt), "dd MMM yyyy HH:mm")}
           {o.doctor
             ? ` · Dr. ${o.doctor.firstName} ${o.doctor.lastName}`
             : ""}
