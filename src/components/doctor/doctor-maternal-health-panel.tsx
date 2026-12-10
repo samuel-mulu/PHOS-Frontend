@@ -642,7 +642,14 @@ function AncSection({
           <h2 className="text-sm font-semibold text-foreground">Add ANC visit</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Visit number">
-              <Input type="number" {...form.register("visitNumber")} />
+              <Input
+                type="number"
+                readOnly
+                tabIndex={-1}
+                title="Assigned automatically (next visit in sequence)"
+                className="cursor-default bg-muted-bg text-muted"
+                {...form.register("visitNumber")}
+              />
             </Field>
             <Field label="Visit date">
               <FormDateField control={form.control} name="visitDate" />

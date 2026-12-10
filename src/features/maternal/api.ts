@@ -109,8 +109,8 @@ export function ancVisitToPayload(values: AncVisitFormValues) {
   const out: Record<string, unknown> = {
     visitDate: dateOnly(values.visitDate),
   };
-  const visitNumber = int(values.visitNumber);
-  if (visitNumber !== undefined) out.visitNumber = visitNumber;
+  // visitNumber is never sent: the API assigns it (last visit + 1) and rejects
+  // unknown fields ("property visitNumber should not exist").
   const gaWeeks = int(values.gaWeeks);
   const gaDays = int(values.gaDays);
   if (gaWeeks !== undefined) out.gaWeeks = gaWeeks;
