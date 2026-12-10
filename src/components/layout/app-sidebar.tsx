@@ -12,6 +12,7 @@ import { useCurrentUser, useLogout } from "@/features/auth/hooks";
 import { useWorkspaceContext } from "@/features/facilities/hooks";
 import { useUnreadNotificationCount } from "@/features/notifications/hooks";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { roleLabel } from "@/lib/labels";
 
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -79,7 +80,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
         <p className="font-medium text-slate-200">
           {user.firstName} {user.lastName}
         </p>
-        <p>{user.role.replaceAll("_", " ")}</p>
+        <p>{roleLabel(user.role)}</p>
         {facilityName ? <p className="mt-2">{facilityName}</p> : null}
         {departmentName ? <p>{departmentName}</p> : null}
         <div className="mt-3">

@@ -31,6 +31,7 @@ import {
 } from "@/lib/format/payment-method";
 import { newIdempotencyKey } from "@/lib/idempotency";
 import { cn } from "@/lib/utils";
+import { NURSE_LABEL } from "@/lib/labels";
 
 function apiErrorMessage(e: unknown, fallback: string): string {
   if (!isAxiosError(e)) return fallback;
@@ -266,7 +267,7 @@ export function StartVisitForm({
           />
           <DestButton
             active={initialStation === QueueStation.TRIAGE}
-            title="Triage / Nurse"
+            title={`Triage / ${NURSE_LABEL}`}
             subtitle="Then doctor"
             onClick={() => setInitialStation(QueueStation.TRIAGE)}
           />

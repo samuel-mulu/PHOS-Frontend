@@ -17,6 +17,7 @@ import {
   type CreateEncounterInput,
   type PaymentRequestInput,
 } from "./api";
+import { NURSE_LABEL_LOWER } from "@/lib/labels";
 
 export function useEncounter(id: string) {
   return useQuery({
@@ -132,7 +133,7 @@ export function useRequestNurse(encounterId: string) {
       void queryClient.invalidateQueries({
         queryKey: ["clinical-messages", "encounter", encounterId],
       });
-      toast.success("Patient sent to nurse / triage");
+      toast.success(`Patient sent to ${NURSE_LABEL_LOWER} / triage`);
     },
     onError: (error) => toast.error(normalizeApiError(error).message),
   });

@@ -24,6 +24,7 @@ import { InpatientDischargePanel } from "./inpatient-discharge-panel";
 import { InpatientLaborChartPanel } from "./inpatient-labor-chart-panel";
 import { InpatientVitalsPanel } from "./inpatient-vitals-panel";
 import { formatDate, useCalendarSystem } from "@/lib/format/date";
+import { NURSE_LABEL_LOWER } from "@/lib/labels";
 
 type Tab = "overview" | "vitals" | "labor" | "notes" | "bill" | "discharge";
 
@@ -118,7 +119,7 @@ export function InpatientChart({ admissionId }: { admissionId: string }) {
           {active === "notes" ? (
             <ClinicalNotesThread
               encounterId={a.encounterId}
-              title="Ward notes (nurse ↔ doctor)"
+              title={`Ward notes (${NURSE_LABEL_LOWER} ↔ doctor)`}
               readOnly={!mayCare || a.status === "DISCHARGED"}
             />
           ) : null}

@@ -46,6 +46,7 @@ import { ExpandablePanel } from "@/components/shared/table-layout";
 import { HmisClinicNav } from "@/components/reports/hmis-clinic-nav";
 import { DoctorAppointmentsPanel } from "@/components/doctor/doctor-appointments-panel";
 import { formatDate, useCalendarSystem } from "@/lib/format/date";
+import { NURSE_LABEL_LOWER } from "@/lib/labels";
 
 type DoctorTab =
   | "waiting"
@@ -334,7 +335,7 @@ export function DoctorQueueWorkspace() {
           onClick={() => setTab("waiting")}
         />
         <SummaryCard
-          label="With nurse"
+          label={`With ${NURSE_LABEL_LOWER}`}
           value={inNurseCount}
           tone="amber"
           active={tab === "inNurse"}
@@ -376,7 +377,7 @@ export function DoctorQueueWorkspace() {
             <TabButton
               active={tab === "inNurse"}
               onClick={() => setTab("inNurse")}
-              label="Waiting for nurse"
+              label={`Waiting for ${NURSE_LABEL_LOWER}`}
               badge={waitingForNurse.length}
             />
             <TabButton
@@ -438,8 +439,8 @@ export function DoctorQueueWorkspace() {
         {tab === "inNurse" ? (
           waitingForNurse.length === 0 ? (
             <EmptyState
-              title="No one with nurse"
-              description="Patients you send to nurse / triage for vitals, Maternal, or FP appear here until they return."
+              title={`No one with ${NURSE_LABEL_LOWER}`}
+              description={`Patients you send to ${NURSE_LABEL_LOWER} / triage for vitals, Maternal, or FP appear here until they return.`}
             />
           ) : (
             <ul className="divide-y divide-border rounded-md border border-border">

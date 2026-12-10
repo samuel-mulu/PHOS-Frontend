@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ClinicalNotesThread } from "@/components/shared/clinical-notes-thread";
 import { useRequestNurse } from "@/features/encounters/hooks";
 import { cn } from "@/lib/utils";
+import { NURSE_LABEL, NURSE_LABEL_LOWER } from "@/lib/labels";
 
 const QUICK_NOTES = [
   "Please record vitals and return.",
@@ -38,18 +39,18 @@ export function DoctorNursePanel({
     <div className={cn("space-y-4", className)}>
       <div className="rounded-lg border border-teal-200 bg-teal-50/40 p-4">
         <h3 className="text-sm font-semibold text-slate-900">
-          Send to nurse / triage
+          Send to {NURSE_LABEL_LOWER} / triage
         </h3>
         <p className="mt-1 text-xs text-slate-600">
-          Patient leaves your queue, appears on the nurse board (badged as from
-          doctor). Nurse can do vitals, Maternal, or FP, then return the
-          patient. Intake triage waiting list is unchanged.
+          Patient leaves your queue, appears on the {NURSE_LABEL_LOWER} board
+          (badged as from doctor). {NURSE_LABEL} can do vitals, Maternal, or
+          FP, then return the patient. Intake triage waiting list is unchanged.
         </p>
 
         {alreadyWithNurse ? (
           <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
-            Patient is already with nurse / triage. They will return when the
-            nurse completes the referral.
+            Patient is already with {NURSE_LABEL_LOWER} / triage. They will
+            return when the {NURSE_LABEL_LOWER} completes the referral.
           </p>
         ) : (
           <>
@@ -68,14 +69,14 @@ export function DoctorNursePanel({
             </div>
             <div className="mt-3">
               <Label htmlFor="nurse-notes" className="text-xs">
-                Notes for nurse
+                Notes for {NURSE_LABEL_LOWER}
               </Label>
               <Textarea
                 id="nurse-notes"
                 className="mt-1"
                 rows={3}
                 disabled={isFinalized}
-                placeholder="What should the nurse do? (vitals, ANC, FP…)"
+                placeholder={`What should the ${NURSE_LABEL_LOWER} do? (vitals, ANC, FP…)`}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
@@ -88,7 +89,7 @@ export function DoctorNursePanel({
             >
               {requestNurse.isPending
                 ? "Sending…"
-                : "Send to nurse / triage"}
+                : `Send to ${NURSE_LABEL_LOWER} / triage`}
             </Button>
           </>
         )}
@@ -97,7 +98,7 @@ export function DoctorNursePanel({
       <ClinicalNotesThread
         encounterId={encounterId}
         readOnly={isFinalized}
-        title="Clinical notes (doctor ↔ nurse)"
+        title={`Clinical notes (doctor ↔ ${NURSE_LABEL_LOWER})`}
       />
     </div>
   );

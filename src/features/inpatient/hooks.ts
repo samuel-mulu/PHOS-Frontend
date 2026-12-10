@@ -35,6 +35,7 @@ import {
   type ObservationBody,
   type OrderAdmissionBody,
 } from "./api";
+import { NURSE_LABEL_LOWER } from "@/lib/labels";
 
 const BOARD_POLL_MS = 15_000;
 
@@ -198,7 +199,7 @@ export function useOrderAdmission() {
     onSuccess: () => {
       invalidateInpatient(qc);
       void qc.invalidateQueries({ queryKey: ["consultations"] });
-      toast.success("Admission ordered - nurses were notified to assign a bed");
+      toast.success(`Admission ordered - ${NURSE_LABEL_LOWER} team notified to assign a bed`);
     },
     onError,
   });

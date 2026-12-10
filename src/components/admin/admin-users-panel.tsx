@@ -29,6 +29,7 @@ import {
 import { useDepartments } from "@/features/facilities/hooks";
 import { Role } from "@/types/role";
 import type { AdminUser, UserStatus } from "@/types/user-admin";
+import { roleLabel } from "@/lib/labels";
 
 const ROLES = Object.values(Role);
 const STATUSES: UserStatus[] = ["ACTIVE", "INACTIVE", "SUSPENDED"];
@@ -171,7 +172,7 @@ export function AdminUsersPanel() {
             >
               {ROLES.map((r) => (
                 <option key={r} value={r}>
-                  {r.replaceAll("_", " ")}
+                  {roleLabel(r)}
                 </option>
               ))}
             </select>
@@ -260,7 +261,7 @@ export function AdminUsersPanel() {
             >
               {ROLES.map((r) => (
                 <option key={r} value={r}>
-                  {r.replaceAll("_", " ")}
+                  {roleLabel(r)}
                 </option>
               ))}
             </select>
@@ -333,7 +334,7 @@ export function AdminUsersPanel() {
                   </DataTableCell>
                   <DataTableCell>{user.email}</DataTableCell>
                   <DataTableCell>
-                    {user.role.replaceAll("_", " ")}
+                    {roleLabel(user.role)}
                   </DataTableCell>
                   <DataTableCell>
                     <select

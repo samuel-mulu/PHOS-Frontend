@@ -27,6 +27,7 @@ import { uniquePanelLabels } from "@/lib/lab/panels";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { formatDate, useCalendarSystem } from "@/lib/format/date";
+import { roleLabel } from "@/lib/labels";
 
 type Draft = { value: string; flag: string; notes: string };
 
@@ -580,7 +581,7 @@ export function LabOrderDetail({ orderId }: { orderId: string }) {
 
       {!canWork && !isDone ? (
         <p className="text-sm text-amber-800">
-          You are signed in as {user?.role ?? "unknown"}. Lab tech or admin is
+          You are signed in as {roleLabel(user?.role)}. Lab tech or admin is
           needed to enter results.
         </p>
       ) : null}

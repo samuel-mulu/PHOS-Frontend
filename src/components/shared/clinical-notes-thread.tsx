@@ -15,6 +15,7 @@ import {
   type ClinicalMessage,
 } from "@/features/clinical-messages/types";
 import { cn } from "@/lib/utils";
+import { NURSE_LABEL } from "@/lib/labels";
 
 function kindLabel(kind: string) {
   if (kind === ClinicalMessageKind.LAB_ORDER) return "Lab order";
@@ -28,7 +29,7 @@ function sideLabel(message: ClinicalMessage) {
     message.authorSide === ClinicalMessageAuthorSide.NURSE ||
     message.author.role === "NURSE"
   )
-    return "Nurse";
+    return NURSE_LABEL;
   return "Doctor";
 }
 

@@ -78,6 +78,7 @@ import { PrintMedicalCertificate } from "@/components/print/print-medical-certif
 import { PrintObstetricUsReport } from "@/components/print/print-obstetric-us-report";
 import type { ObstetricUsReportFormValues } from "@/features/consultations/obstetric-us-report";
 import { formatDate, useCalendarSystem } from "@/lib/format/date";
+import { NURSE_LABEL, NURSE_LABEL_LOWER } from "@/lib/labels";
 
 type Step =
   | "notes"
@@ -96,7 +97,7 @@ function nextStopLabel(status: string): string {
     case "WAITING_PAYMENT":
       return "Cashier / payment";
     case "WAITING_TRIAGE":
-      return "Nurse / triage";
+      return `${NURSE_LABEL} / triage`;
     case "WAITING_REVIEW":
       return "Doctor review (lab)";
     case "COMPLETED":
@@ -436,7 +437,7 @@ export function DoctorConsultationWorkspace({
           : workflowStep === "orders"
             ? labCounts.ready > 0
               ? "2 · Review lab results. Medicines, cashier, or appointment - then Finish."
-              : "2 · Lab, medicines, nurse/triage, send to cashier, or book a follow-up."
+              : `2 · Lab, medicines, ${NURSE_LABEL_LOWER} / triage, send to cashier, or book a follow-up.`
             : workflowStep === "finish"
               ? "3 · Send to pharmacy if needed, then complete this visit."
               : workflowStep === "maternal"
@@ -707,7 +708,7 @@ export function DoctorConsultationWorkspace({
                   )}
                   onClick={() => setOrderSubTab("nurse")}
                 >
-                  Nurse / triage
+                  {NURSE_LABEL} / triage
                 </button>
               </div>
               {orderSubTab === "lab" ? (

@@ -15,6 +15,7 @@ import {
 } from "@/features/inpatient/hooks";
 import { formatCents } from "@/lib/format/money";
 import { InpatientDialog, SELECT_CLASS } from "./inpatient-dialog";
+import { NURSE_LABEL_LOWER } from "@/lib/labels";
 
 const CAN_ADMIT_FROM = ["WAITING_DOCTOR", "IN_CONSULTATION", "WAITING_REVIEW"];
 
@@ -56,7 +57,7 @@ export function AdmitPatientCard({
             Inpatient {stay.admissionNumber} {admissionStatusBadge(stay.status)}
           </p>
           <p className="text-muted">
-            {stay.ward ? `${stay.ward.name} / Bed ${stay.bed?.code ?? "-"}` : "Nurses have been asked to assign a bed."}
+            {stay.ward ? `${stay.ward.name} / Bed ${stay.bed?.code ?? "-"}` : `The ${NURSE_LABEL_LOWER} team has been asked to assign a bed.`}
           </p>
         </div>
         <Link href={`/inpatient/${stay.id}`}>
@@ -87,7 +88,7 @@ export function AdmitPatientCard({
         <div className="mr-auto">
           <h3 className="text-sm font-semibold">Admit to ward</h3>
           <p className="text-xs text-muted">
-            Patient needs to stay. Nurses assign the bed; bed days and services go on one running bill settled at discharge.
+            Patient needs to stay. The {NURSE_LABEL_LOWER} team assigns the bed; bed days and services go on one running bill settled at discharge.
           </p>
         </div>
         <Button
@@ -103,7 +104,7 @@ export function AdmitPatientCard({
         open={open}
         onClose={() => setOpen(false)}
         title="Order admission"
-        description="The patient leaves your queue and appears on the bed board for the nurses."
+        description={`The patient leaves your queue and appears on the bed board for the ${NURSE_LABEL_LOWER} team.`}
         footer={
           <>
             <Button variant="outline" onClick={() => setOpen(false)}>

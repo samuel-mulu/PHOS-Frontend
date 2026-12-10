@@ -7,6 +7,7 @@ import {
   wrapHiwetPrintDocument,
 } from "@/lib/print/hiwet-print-shell";
 import { formatDate, formatDateOnly } from "@/lib/format/date";
+import { NURSE_LABEL } from "@/lib/labels";
 
 function escapeHtml(value: string) {
   return value
@@ -129,7 +130,7 @@ export function buildLaborChartHtml(input: {
       <tbody>${[...filled, ...blanks].join("")}</tbody>
     </table>
     <div class="labor-sign">
-      <div>Midwife / nurse</div>
+      <div>${NURSE_LABEL}</div>
       <div>Signature</div>
       <div>Doctor</div>
     </div>`;
