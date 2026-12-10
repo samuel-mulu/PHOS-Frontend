@@ -33,10 +33,18 @@ export type EthiopianYmd = { year: number; month: number; day: number };
 
 export type EthiopianDateParts = EthiopianYmd & { monthName: string };
 
-/** Ethiopian month name. Amharic script for am/ti, transliterated English otherwise. */
+/**
+ * Ethiopian month name, always in Amharic script (ጥር, not "Tir") in every UI
+ * language. `locale` is kept so callers don't change.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function ecMonthName(month: number, locale: UiLocale = getUiLocale()): string {
-  const list = locale === "en" ? monthNames.english : monthNames.amharic;
-  return list[month - 1] ?? String(month);
+  return monthNames.amharic[month - 1] ?? String(month);
+}
+
+/** Transliterated English month name ("Tir"), for hints next to the Amharic name. */
+export function ecMonthNameLatin(month: number): string {
+  return monthNames.english[month - 1] ?? String(month);
 }
 
 export function isEcLeapYear(year: number): boolean {
@@ -117,7 +125,7 @@ export function monthRangeIso(
   };
 }
 
-/** Label for the month containing `date`, e.g. "Dec 2026" or "Hidar 2019". */
+/** Label for the month containing `date`, e.g. "Dec 2026" or "ህዳር 2019". */
 export function monthLabel(date: Date, calendar: CalendarSystem): string {
   if (calendar === "gregorian") return format(date, "MMM yyyy");
   const ec = toEthiopianParts(date);

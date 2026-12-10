@@ -46,7 +46,7 @@ function pad2(n: number): string {
 function formatEthiopian(date: Date, pattern: string): string {
   const ec = toEthiopianParts(date);
   // Numeric-only patterns (e.g. dd/MM/yyyy) are ambiguous, so tag them E.C.
-  // Patterns with a month name (Meskerem, Tikimt…) are already unambiguous.
+  // Patterns with a month name (መስከረም, ጥቅምት…) are already unambiguous.
   const tagYear = /y/.test(pattern) && !/MMM/.test(pattern);
   let out = "";
   let last = 0;

@@ -22,6 +22,7 @@ import {
   dateToGcIso,
   ecDaysInMonth,
   ecMonthName,
+  ecMonthNameLatin,
   ecToGcIso,
   gcIsoToEc,
   type EthiopianYmd,
@@ -236,11 +237,20 @@ function EthiopianCalendarPopup({
   const start = selectedEc ?? (max && todayGc > max ? gcIsoToEc(max) : null) ?? todayEc;
   const [view, setView] = useState({ year: start.year, month: start.month });
   const [style, setStyle] = useState<CSSProperties>({ visibility: "hidden" });
-  const popupRef = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement | null>(null);
+  // OverlayPortal mounts its children one effect *after* this component, so the
+  // node isn't there on our first layout pass. Track it in state so placement
+  // (and initial focus) re-run once the popup actually exists in the DOM —
+  // otherwise it stays `visibility: hidden` and the trigger looks dead.
+  const [popupEl, setPopupEl] = useState<HTMLDivElement | null>(null);
+  const setPopupNode = useCallback((node: HTMLDivElement | null) => {
+    popupRef.current = node;
+    setPopupEl(node);
+  }, []);
 
   useLayoutEffect(() => {
-    placePopup(anchor.current, popupRef.current, setStyle);
-  }, [anchor, view]);
+    placePopup(anchor.current, popupEl, setStyle);
+  }, [anchor, view, popupEl]);
 
   useEffect(() => {
     const position = () => placePopup(anchor.current, popupRef.current, setStyle);
@@ -269,11 +279,12 @@ function EthiopianCalendarPopup({
 
   // Focus the selected (or today's) day so keyboard users land in the grid.
   useEffect(() => {
+    if (!popupEl) return;
     const btn =
-      popupRef.current?.querySelector<HTMLButtonElement>("[data-selected=true]") ??
-      popupRef.current?.querySelector<HTMLButtonElement>("[data-today=true]");
-    btn?.focus();
-  }, []);
+      popupEl.querySelector<HTMLButtonElement>("[data-selected=true]") ??
+      popupEl.querySelector<HTMLButtonElement>("[data-today=true]");
+    btn?.focus({ preventScroll: true });
+  }, [popupEl]);
 
   const minEc = min ? gcIsoToEc(min) : null;
   const maxEc = max ? gcIsoToEc(max) : null;
@@ -315,7 +326,7 @@ function EthiopianCalendarPopup({
   return (
     <OverlayPortal>
       <div
-        ref={popupRef}
+        ref={setPopupNode}
         role="dialog"
         aria-label="Choose date (Ethiopian calendar)"
         style={style}
@@ -333,7 +344,9 @@ function EthiopianCalendarPopup({
           >
             {Array.from({ length: 13 }, (_, i) => i + 1).map((m) => (
               <option key={m} value={m}>
-                {ecMonthName(m, locale)}
+                {locale === "en"
+                  ? `${ecMonthName(m, locale)} (${ecMonthNameLatin(m)})`
+                  : ecMonthName(m, locale)}
               </option>
             ))}
           </select>
@@ -458,7 +471,7 @@ export function DateTimeField({ defaultTime = "09:00", ...props }: DateTimeField
       </div>
       <Input
         type="time"
-        className="w-28 shrink-0"
+        className="w-36 shrink-0"
         aria-label="Time (24-hour)"
         disabled={rest.disabled}
         required={rest.required}

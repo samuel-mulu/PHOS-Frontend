@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
@@ -18,6 +19,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { YesNoField } from "@/components/shared/yes-no-field";
 import { LoadingBlock } from "@/components/shared/state-blocks";
 import { cn } from "@/lib/utils";
+import type { CalendarSystem } from "@/lib/calendar";
+import { formatDateOnly, useCalendarSystem } from "@/lib/format/date";
 import {
   ancVisitSchema,
   deliverySchema,
@@ -398,6 +401,99 @@ function ObHistorySection({
   );
 }
 
+const ANC_TABLE_COLS = 10;
+
+const PRESENTATION_LABEL: Record<string, string> = {
+  CEPHALIC: "Cephalic",
+  BREECH: "Breech",
+  TRANSVERSE: "Transverse",
+};
+
+const MOVEMENT_LABEL: Record<string, string> = {
+  PRESENT: "Present",
+  ABSENT: "Absent",
+};
+
+function gaLabel(v: AncVisit) {
+  return v.gaWeeks != null
+    ? `${v.gaWeeks}w${v.gaDays != null ? `+${v.gaDays}d` : ""}`
+    : "—";
+}
+
+function show(v: unknown, unit?: string) {
+  if (v == null || v === "") return "—";
+  return unit ? `${v} ${unit}` : String(v);
+}
+
+/** Every field recorded on an ANC visit — the table row only has room for a few. */
+function AncVisitDetails({
+  visit: v,
+  calendar,
+}: {
+  visit: AncVisit;
+  calendar: CalendarSystem;
+}) {
+  const items: [string, string][] = [
+    ["Visit date", formatDateOnly(v.visitDate, "dd MMM yyyy", calendar)],
+    ["GA", gaLabel(v)],
+    ["Weight", show(v.weightKg, "kg")],
+    [
+      "BP",
+      v.systolic != null || v.diastolic != null
+        ? `${v.systolic ?? "—"}/${v.diastolic ?? "—"} mmHg`
+        : "—",
+    ],
+    ["Pulse", show(v.pulseRate, "bpm")],
+    ["Fundal height", show(v.fundalHeightCm, "cm")],
+    ["FHR", show(v.fetalHeartRate, "bpm")],
+    [
+      "Presentation",
+      v.fetalPresentation ? PRESENTATION_LABEL[v.fetalPresentation] ?? v.fetalPresentation : "—",
+    ],
+    [
+      "Fetal movement",
+      v.fetalMovement ? MOVEMENT_LABEL[v.fetalMovement] ?? v.fetalMovement : "—",
+    ],
+    ["Urine protein", yesNoLabel(v.urineProtein)],
+    ["Urine glucose", yesNoLabel(v.urineGlucose)],
+    ["Hb", show(v.hemoglobinGdl, "g/dL")],
+    ["Blood glucose", show(v.bloodGlucose)],
+    ["Risk", show(v.riskAssessment)],
+    [
+      "Next appointment",
+      v.nextAppointment
+        ? formatDateOnly(v.nextAppointment, "dd MMM yyyy", calendar)
+        : "—",
+    ],
+  ];
+  return (
+    <div className="space-y-3 text-xs">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
+        {items.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-muted">{label}</dt>
+            <dd className="font-medium text-foreground">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {v.treatment || v.ultrasoundFindings ? (
+        <dl className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <dt className="text-muted">Treatment</dt>
+            <dd className="whitespace-pre-wrap text-foreground">{v.treatment || "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Ultrasound findings</dt>
+            <dd className="whitespace-pre-wrap text-foreground">
+              {v.ultrasoundFindings || "—"}
+            </dd>
+          </div>
+        </dl>
+      ) : null}
+    </div>
+  );
+}
+
 function AncSection({
   patientId,
   encounterId,
@@ -410,6 +506,8 @@ function AncSection({
   const visits = useAncVisits(patientId);
   const maternal = usePatientMaternal(patientId);
   const create = useCreateAncVisit(patientId);
+  const calendar = useCalendarSystem();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const list = visits.data ?? [];
   const nextNumber = list.length + 1;
 
@@ -452,36 +550,73 @@ function AncSection({
               <th className="px-3 py-2 font-medium">BP</th>
               <th className="px-3 py-2 font-medium">Wt</th>
               <th className="px-3 py-2 font-medium">FHR</th>
+              <th className="px-3 py-2 font-medium">Urine prot.</th>
+              <th className="px-3 py-2 font-medium">Urine glu.</th>
               <th className="px-3 py-2 font-medium">Risk</th>
+              <th className="w-8 px-2 py-2">
+                <span className="sr-only">Details</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {list.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3 py-4 text-muted">
+                <td colSpan={ANC_TABLE_COLS} className="px-3 py-4 text-muted">
                   No ANC visits yet.
                 </td>
               </tr>
             ) : (
-              list.map((v: AncVisit) => (
-                <tr key={v.id} className="border-t border-border">
-                  <td className="px-3 py-2">{v.visitNumber}</td>
-                  <td className="px-3 py-2">{dateInput(v.visitDate)}</td>
-                  <td className="px-3 py-2">
-                    {v.gaWeeks != null
-                      ? `${v.gaWeeks}w${v.gaDays != null ? `+${v.gaDays}d` : ""}`
-                      : "—"}
-                  </td>
-                  <td className="px-3 py-2">
-                    {v.systolic != null
-                      ? `${v.systolic}/${v.diastolic ?? "—"}`
-                      : "—"}
-                  </td>
-                  <td className="px-3 py-2">{v.weightKg ?? "—"}</td>
-                  <td className="px-3 py-2">{v.fetalHeartRate ?? "—"}</td>
-                  <td className="px-3 py-2">{v.riskAssessment ?? "—"}</td>
-                </tr>
-              ))
+              list.map((v: AncVisit) => {
+                const open = expandedId === v.id;
+                return (
+                  <Fragment key={v.id}>
+                    <tr
+                      className="cursor-pointer border-t border-border hover:bg-muted-bg/60"
+                      onClick={() => setExpandedId(open ? null : v.id)}
+                      aria-expanded={open}
+                    >
+                      <td className="px-3 py-2">{v.visitNumber}</td>
+                      <td className="px-3 py-2">
+                        {formatDateOnly(v.visitDate, "dd MMM yyyy", calendar)}
+                      </td>
+                      <td className="px-3 py-2">{gaLabel(v)}</td>
+                      <td className="px-3 py-2">
+                        {v.systolic != null
+                          ? `${v.systolic}/${v.diastolic ?? "—"}`
+                          : "—"}
+                      </td>
+                      <td className="px-3 py-2">{v.weightKg ?? "—"}</td>
+                      <td className="px-3 py-2">{v.fetalHeartRate ?? "—"}</td>
+                      <td className="px-3 py-2">{yesNoLabel(v.urineProtein)}</td>
+                      <td className="px-3 py-2">{yesNoLabel(v.urineGlucose)}</td>
+                      <td className="px-3 py-2">{v.riskAssessment ?? "—"}</td>
+                      <td className="px-2 py-2 text-muted">
+                        <button
+                          type="button"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded hover:bg-muted-bg"
+                          aria-label={open ? "Hide visit details" : "Show visit details"}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedId(open ? null : v.id);
+                          }}
+                        >
+                          <ChevronDown
+                            className={cn("h-4 w-4 transition-transform", open && "rotate-180")}
+                            aria-hidden
+                          />
+                        </button>
+                      </td>
+                    </tr>
+                    {open ? (
+                      <tr className="border-t border-border bg-muted-bg/40">
+                        <td colSpan={ANC_TABLE_COLS} className="px-3 py-3">
+                          <AncVisitDetails visit={v} calendar={calendar} />
+                        </td>
+                      </tr>
+                    ) : null}
+                  </Fragment>
+                );
+              })
             )}
           </tbody>
         </table>

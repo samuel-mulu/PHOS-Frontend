@@ -37,8 +37,14 @@ function dateTime(value?: string) {
   return Number.isNaN(d.getTime()) ? value.trim() : d.toISOString();
 }
 
+/**
+ * Yes → true, No → false, un-selected → null (so a cleared answer is actually
+ * cleared on upserts instead of keeping the old value). `undefined` means the
+ * field was never on the form, so it is left out of the payload.
+ */
 function putBool(out: Record<string, unknown>, key: string, value?: boolean | null) {
-  if (value === true || value === false) out[key] = value;
+  if (value === undefined) return;
+  out[key] = value;
 }
 
 export function obstetricHistoryToPayload(values: ObstetricHistoryFormValues) {
