@@ -18,6 +18,7 @@ import {
   LayoutGrid,
   type LucideIcon,
 } from "lucide-react";
+import { TRIAGE_LABEL } from "@/lib/labels";
 import { canRegisterPatient } from "@/lib/permissions";
 import { Role, type Role as RoleType } from "@/types/role";
 
@@ -78,7 +79,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     href: "/nurse",
-    label: "Triage",
+    label: TRIAGE_LABEL,
     icon: Activity,
     roles: [
       Role.CEO,
